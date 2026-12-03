@@ -9,6 +9,7 @@ public interface IInventoryModuleApi : IModuleApi
     Task<Result> ReleaseAsync(Guid reservationId, CancellationToken cancellationToken = default);
     Task<Result> CommitAsync(Guid reservationId, CancellationToken cancellationToken = default);
     Task<InventoryStatusDto?> GetStatusAsync(Guid productId, CancellationToken cancellationToken = default);
+    Task<int> ExpireDueReservationsAsync(DateTime utcNow, CancellationToken cancellationToken = default);
 }
 
 public sealed record InventoryStatusDto(Guid ProductId, int QuantityOnHand, int QuantityReserved, int QuantityAvailable);

@@ -75,4 +75,21 @@ public sealed class InventoryModuleApi : IInventoryModuleApi
             ? null
             : new InventoryStatusDto(stock.ProductId, stock.QuantityOnHand, stock.QuantityReserved, stock.QuantityAvailable);
     }
+
+    public async Task<int> ExpireDueReservationsAsync(DateTime utcNow, CancellationToken cancellationToken = default)
+    {
+        var items = await _repository.ListWithExpiredReservationsAsync(utcNow, cancellationToken);
+        var expired = 0;
+        foreach (var stock in items)
+        {
+            var before = stock.QuantityReserved;
+            stock.ExpireReservations(utcNow);
+            expired += before - stock.QuantityReserved;
+        }
+
+        if (expired > 0)
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return expired;
+    }
 }

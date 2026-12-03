@@ -5,6 +5,7 @@ using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Inventory.Application.Abstractions;
+using ModuShop.Modules.Inventory.Infrastructure.Jobs;
 using ModuShop.Modules.Inventory.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Inventory.Infrastructure;
@@ -25,6 +26,7 @@ public static class InventoryModuleDependencyInjection
         services.AddScoped<IStockItemRepository, StockItemRepository>();
         services.AddScoped<IInventoryUnitOfWork, InventoryUnitOfWork>();
         services.AddScoped<IInventoryModuleApi, InventoryModuleApi>();
+        services.AddTransient<ExpireReservationsJob>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<InventoryDbContext>()));

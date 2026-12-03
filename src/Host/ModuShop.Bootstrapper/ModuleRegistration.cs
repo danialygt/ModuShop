@@ -90,6 +90,12 @@ public static class ModuleRegistration
             "outbox-dispatcher",
             d => d.DispatchPendingAsync(CancellationToken.None),
             "*/30 * * * * *");
+
+        RecurringJob.AddOrUpdate<ModuShop.Modules.Inventory.Infrastructure.Jobs.ExpireReservationsJob>(
+            "inventory-expire-reservations",
+            job => job.ExecuteAsync(CancellationToken.None),
+            Cron.Minutely);
+
         return app;
     }
 

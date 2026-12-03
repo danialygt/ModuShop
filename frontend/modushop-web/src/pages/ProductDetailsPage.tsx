@@ -7,6 +7,8 @@ import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import { useAuth } from '../auth/AuthContext';
 import type { Product } from '../api/types';
 
+const CART_KEY = 'modushop.cartId';
+
 export function ProductDetailsPage() {
   const { productId = '' } = useParams();
   const { user } = useAuth();
@@ -26,7 +28,7 @@ export function ProductDetailsPage() {
           description: 'Fallback product while API is offline.',
           price: 1_250_000,
           currency: 'IRR',
-          sellerId: 'seller-1',
+          sellerId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
           status: 'Published',
         };
         return demo;
@@ -36,7 +38,25 @@ export function ProductDetailsPage() {
   });
 
   const addMutation = useMutation({
-    mutationFn: () => cartApi.addItem(productId, quantity),
+    mutationFn: async () => {
+      if (!user?.id) throw new Error('Login required');
+      const product = query.data!;
+      let cartId = localStorage.getItem(CART_KEY);
+      if (!cartId) {
+        const created = await cartApi.create(user.id);
+        cartId = created.id;
+        localStorage.setItem(CART_KEY, cartId);
+      }
+
+      await cartApi.addItem(cartId, {
+        productId: product.id,
+        sellerId: product.sellerId,
+        productName: product.name,
+        quantity,
+        unitPrice: product.price,
+        currency: product.currency,
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] });
       setMessage('Added to cart / به سبد اضافه شد');

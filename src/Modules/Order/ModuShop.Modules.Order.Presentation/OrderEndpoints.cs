@@ -14,13 +14,22 @@ public static class OrderEndpoints
 {
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/order").WithTags("Order");
+        var group = app.MapGroup("/api/orders").WithTags("Order");
 
-        group.MapPost("/checkout", async (StartCheckoutCommand command, ISender sender) =>
+        group.MapPost("/checkout", async (CheckoutRequest request, ISender sender) =>
         {
-            var result = await sender.Send(command);
+            var discount = request.DiscountCode ?? request.PromoCode;
+            var result = await sender.Send(new StartCheckoutCommand(request.CartId, request.CustomerId, discount));
             return result.IsSuccess
-                ? Results.Accepted($"/api/order/{result.Value.OrderId}", result.Value)
+                ? Results.Accepted($"/api/orders/{result.Value.OrderId}", new
+                {
+                    id = result.Value.OrderId,
+                    sagaId = result.Value.SagaId,
+                    paymentId = result.Value.PaymentId,
+                    payableAmount = result.Value.PayableAmount,
+                    currency = result.Value.Currency,
+                    status = "AwaitingPayment"
+                })
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 
@@ -28,7 +37,7 @@ public static class OrderEndpoints
         {
             var result = await sender.Send(command);
             return result.IsSuccess
-                ? Results.Created($"/api/order/{result.Value}", new { id = result.Value })
+                ? Results.Created($"/api/orders/{result.Value}", new { id = result.Value })
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 
@@ -54,6 +63,13 @@ public static class OrderEndpoints
 
         return app;
     }
+
+    public sealed record CheckoutRequest(
+        Guid CartId,
+        Guid CustomerId,
+        string? DiscountCode = null,
+        string? PromoCode = null,
+        string? ShippingAddress = null);
 
     private sealed record CancelOrderRequest(string? Reason);
 }

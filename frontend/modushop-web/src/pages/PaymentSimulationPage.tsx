@@ -1,19 +1,28 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { paymentApi } from '../api/endpoints';
+import type { Order } from '../api/types';
+
+const LAST_ORDER_KEY = 'modushop.lastOrder';
 
 export function PaymentSimulationPage() {
   const { orderId = '' } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  const [paymentId, setPaymentId] = useState<string | null>(null);
-  const [status, setStatus] = useState<string>('Ready to initiate payment gateway simulation.');
+  const state = location.state as { order?: Order; paymentId?: string } | null;
+  const [paymentId, setPaymentId] = useState<string | null>(state?.paymentId ?? null);
+  const [status, setStatus] = useState<string>(
+    state?.paymentId
+      ? `Checkout created payment ${state.paymentId} for order ${state.order?.id ?? orderId}`
+      : 'Ready to initiate payment gateway simulation.',
+  );
 
   const initiate = useMutation({
-    mutationFn: () => paymentApi.initiate(orderId),
+    mutationFn: () => paymentApi.initiate(state?.order?.id ?? orderId),
     onSuccess: (session) => {
       setPaymentId(session.paymentId);
-      setStatus(`Payment ${session.paymentId} created for order ${orderId}`);
+      setStatus(`Payment ${session.paymentId} created for order ${session.orderId}`);
     },
     onError: () => {
       const demoId = crypto.randomUUID();
@@ -27,7 +36,20 @@ export function PaymentSimulationPage() {
       if (!paymentId) throw new Error('No payment session');
       return paymentApi.simulate(paymentId, success);
     },
-    onSuccess: () => navigate('/orders'),
+    onSuccess: (_data, success) => {
+      const order: Order = state?.order ?? {
+        id: orderId,
+        status: success ? 'Paid' : 'Cancelled',
+        totalAmount: 0,
+        currency: 'IRR',
+        createdAtUtc: new Date().toISOString(),
+      };
+      localStorage.setItem(
+        LAST_ORDER_KEY,
+        JSON.stringify({ ...order, status: success ? 'Paid' : 'Cancelled' }),
+      );
+      navigate('/orders');
+    },
     onError: (_err, success) => {
       setStatus(success ? 'Demo: payment succeeded' : 'Demo: payment failed — inventory should release');
       navigate('/orders');
@@ -37,7 +59,7 @@ export function PaymentSimulationPage() {
   return (
     <section className="panel narrow">
       <h1>Payment Simulation / شبیه‌سازی پرداخت</h1>
-      <p className="muted">Order: {orderId}</p>
+      <p className="muted">Order / Payment ref: {orderId}</p>
       <p>{status}</p>
       <div className="demo-row">
         <button

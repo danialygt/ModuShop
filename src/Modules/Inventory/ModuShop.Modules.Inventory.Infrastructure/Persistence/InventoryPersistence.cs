@@ -17,6 +17,19 @@ public sealed class StockItemRepository : IStockItemRepository
         => _db.StockItems.Include(x => x.Reservations)
             .FirstOrDefaultAsync(x => x.Reservations.Any(r => r.Id == reservationId), cancellationToken);
 
+    public async Task<IReadOnlyList<StockItem>> ListWithExpiredReservationsAsync(
+        DateTime utcNow,
+        CancellationToken cancellationToken = default)
+    {
+        return await _db.StockItems
+            .Include(x => x.Reservations)
+            .Where(x => x.Reservations.Any(r =>
+                r.Status == ReservationStatus.Active &&
+                r.ExpiresAtUtc != null &&
+                r.ExpiresAtUtc <= utcNow))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(StockItem stockItem, CancellationToken cancellationToken = default)
         => await _db.StockItems.AddAsync(stockItem, cancellationToken);
 }

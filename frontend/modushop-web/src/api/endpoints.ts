@@ -23,23 +23,41 @@ export const catalogApi = {
 };
 
 export const cartApi = {
-  get: () => apiFetch<Cart>('/api/cart'),
-  addItem: (productId: string, quantity: number) =>
-    apiFetch<Cart>('/api/cart/items', {
+  create: (customerId: string) =>
+    apiFetch<{ id: string }>('/api/cart/', {
       method: 'POST',
-      body: JSON.stringify({ productId, quantity }),
+      body: JSON.stringify({ customerId }),
     }),
-  removeItem: (productId: string) =>
-    apiFetch<void>(`/api/cart/items/${productId}`, { method: 'DELETE' }),
-};
-
-export const orderApi = {
-  checkout: (payload: { shippingAddress: string; promoCode?: string }) =>
-    apiFetch<Order>('/api/orders/checkout', {
+  get: (cartId: string) => apiFetch<Cart>(`/api/cart/${cartId}`),
+  addItem: (
+    cartId: string,
+    payload: {
+      productId: string;
+      sellerId: string;
+      productName: string;
+      quantity: number;
+      unitPrice: number;
+      currency: string;
+    },
+  ) =>
+    apiFetch<void>(`/api/cart/${cartId}/items`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  list: () => apiFetch<Order[]>('/api/orders'),
+};
+
+export const orderApi = {
+  checkout: (payload: {
+    cartId: string;
+    customerId: string;
+    discountCode?: string;
+    promoCode?: string;
+    shippingAddress?: string;
+  }) =>
+    apiFetch<Order & { paymentId?: string; payableAmount?: number }>('/api/orders/checkout', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   get: (id: string) => apiFetch<Order>(`/api/orders/${id}`),
 };
 
@@ -75,6 +93,8 @@ export const sellerApi = {
 };
 
 export const adminApi = {
-  reportsStub: () =>
-    apiFetch<{ ordersToday: number; gmv: number; currency: string }>('/api/admin/reports/summary'),
+  dailySales: (day: string, currency = 'IRR') =>
+    apiFetch<{ dayUtc: string; currency: string; paidOrderCount: number; grossAmount: number }>(
+      `/api/reporting/daily-sales?day=${encodeURIComponent(day)}&currency=${encodeURIComponent(currency)}`,
+    ),
 };

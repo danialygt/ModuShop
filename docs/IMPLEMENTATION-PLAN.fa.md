@@ -23,39 +23,34 @@
 ماژول‌های غنی:
 - Identity (JWT + Refresh + Roles/Permissions)
 - Catalog / Pricing / Inventory / Cart / Order / Payment
-
-گردش CheckoutProcessManager پیاده شده است.
+- CheckoutProcessManager + DiscountCode از Promotion
+- Demo seed کاتالوگ/قیمت/موجودی/`SPRING10`
 
 باقیماندهٔ Phase 2:
-- Customer profile واقعی (فعلاً اسکلت/Root نازک)
 - Migration رسمی به‌جای EnsureCreated برای همه schemaها
-- Seed کامل محصولات/موجودی برای دمو
+- همراستایی کامل UX فرانت با auth/cart persistence
 
 ### Phase 3 — Advanced Architecture (عمدتاً انجام‌شده در کد)
 - Outbox در `ModuleDbContextBase`
 - Inbox table
 - Saga Checkout و Return
 - Optimistic concurrency در Inventory
+- Hangfire: Outbox dispatcher + `ExpireReservationsJob`
+- `payment.succeeded` fan-out: Checkout, Accounting, Shipping, Notification, Audit, Reporting
 
 باقیمانده:
 - Integration testهای Outbox/Inbox/Saga recovery روی SQL واقعی
-- Expiration job برای Reservation
 
-### Phase 4 — ماژول‌های باقی‌مانده (ناقص)
-غنی‌سازی در جریان:
-- Seller, Customer, Shipping, Notification, Accounting
+### Phase 4 — ماژول‌های باقی‌مانده (نیمه‌غنی)
+همهٔ ۱۸ ماژول حداقل دامنهٔ واقعی دارند:
+- Shipping / Notification / Accounting / Promotion / Review / Document / Audit / Reporting / Customer / Seller
 
-نازک/اسکلت:
-- Promotion (قواعد دامنه دارد اما جریان کامل Checkout تخفیف ناقص است)
-- Review, Document, Audit, Reporting
+### Phase 5 — Frontend (دمو هم‌راستا با API)
+`frontend/modushop-web`: checkout با `cartId/customerId/discountCode`، reporting daily sales در ادمین.
 
-### Phase 5 — Frontend (انجام‌شده برای دمو)
-`frontend/modushop-web` با صفحات اصلی و build موفق.
-
-### Phase 6 — مستندات و اعتبارسنجی (عمدتاً انجام‌شده برای docs)
-- مجموعهٔ docs طبق Master Prompt: architecture 01–20، ADRها، workflows، tutorials، challenges
-- `PROJECT-STATUS.fa.md` و ایندکس `docs/README.fa.md`
-- Docker Compose موجود؛ اجرای کامل وابسته به Docker/SQL در محیط
+### Phase 6 — مستندات و اعتبارسنجی
+- docs فارسی Master Prompt + `PROJECT-STATUS.fa.md`
+- Docker Compose موجود؛ E2E کامل وابسته به SQL/Docker
 
 ## قوانین کاری جاری
 
@@ -65,9 +60,8 @@
 4. شبیه‌ساز درگاه پرداخت صریحاً Simulated علامت بخورد.
 5. وضعیت صادقانه در `PROJECT-STATUS.fa.md` به‌روز شود.
 
-## اولویت بعدی (ترتیب)
+## اولویت بعدی
 
-1. Database initializer برای همه DbContextها + seed کاربران دمو
-2. غنی‌سازی Customer / Seller / Shipping / Notification / Accounting
-3. تکمیل مجموعهٔ مستندات فارسی + Mermaid
-4. Integration tests برای Idempotency / Outbox / Concurrency وقتی Docker در دسترس است
+1. EF Migrations per-module
+2. Integration tests روی SQL (Testcontainers) برای Outbox/Idempotency
+3. MinIO upload واقعی برای Document

@@ -1,26 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
-import { orderApi } from '../api/endpoints';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import type { Order } from '../api/types';
 
-const DEMO_ORDERS: Order[] = [
-  {
-    id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-    status: 'Paid',
-    totalAmount: 3_430_000,
-    currency: 'IRR',
-    createdAtUtc: new Date().toISOString(),
-  },
-];
+const LAST_ORDER_KEY = 'modushop.lastOrder';
 
 export function OrdersPage() {
   const query = useQuery({
     queryKey: ['orders'],
     queryFn: async () => {
+      const raw = localStorage.getItem(LAST_ORDER_KEY);
+      if (!raw) return [] as Order[];
       try {
-        return await orderApi.list();
+        return [JSON.parse(raw) as Order];
       } catch {
-        return DEMO_ORDERS;
+        return [] as Order[];
       }
     },
   });

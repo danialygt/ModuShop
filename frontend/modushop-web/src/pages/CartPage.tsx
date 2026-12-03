@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { cartApi } from '../api/endpoints';
+import { useAuth } from '../auth/AuthContext';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
 import type { Cart } from '../api/types';
 
+const CART_KEY = 'modushop.cartId';
+
 const DEMO_CART: Cart = {
-  id: 'demo-cart',
+  id: '00000000-0000-0000-0000-000000000001',
   currency: 'IRR',
   total: 3_430_000,
   items: [
@@ -26,32 +29,44 @@ const DEMO_CART: Cart = {
   ],
 };
 
+type CartApiDto = {
+  id: string;
+  currency: string;
+  totalAmount: number;
+  items: Array<{
+    productId: string;
+    productName: string;
+    quantity: number;
+    unitPrice: number;
+    currency: string;
+  }>;
+};
+
 export function CartPage() {
-  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const cartId = localStorage.getItem(CART_KEY);
+
   const query = useQuery({
-    queryKey: ['cart'],
+    queryKey: ['cart', cartId, user?.id],
     queryFn: async () => {
+      if (!cartId) return DEMO_CART;
       try {
-        return await cartApi.get();
+        const dto = (await cartApi.get(cartId)) as unknown as CartApiDto;
+        return {
+          id: dto.id,
+          currency: dto.currency,
+          total: dto.totalAmount,
+          items: dto.items.map((i) => ({
+            productId: i.productId,
+            name: i.productName,
+            quantity: i.quantity,
+            unitPrice: i.unitPrice,
+            currency: i.currency,
+          })),
+        } satisfies Cart;
       } catch {
         return DEMO_CART;
       }
-    },
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: (productId: string) => cartApi.removeItem(productId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
-    onError: (_err, productId) => {
-      queryClient.setQueryData<Cart>(['cart'], (prev) => {
-        if (!prev) return prev;
-        const items = prev.items.filter((i) => i.productId !== productId);
-        return {
-          ...prev,
-          items,
-          total: items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0),
-        };
-      });
     },
   });
 
@@ -60,9 +75,7 @@ export function CartPage() {
 
   const cart = query.data;
   if (!cart || cart.items.length === 0) {
-    return (
-      <EmptyState message="Cart is empty / سبد خرید خالی است." />
-    );
+    return <EmptyState message="Cart is empty / سبد خرید خالی است." />;
   }
 
   return (
@@ -82,13 +95,6 @@ export function CartPage() {
                 {item.quantity} × {item.unitPrice.toLocaleString()} {item.currency}
               </p>
             </div>
-            <button
-              type="button"
-              className="btn ghost"
-              onClick={() => removeMutation.mutate(item.productId)}
-            >
-              Remove
-            </button>
           </li>
         ))}
       </ul>
