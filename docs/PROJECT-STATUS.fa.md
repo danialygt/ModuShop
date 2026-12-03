@@ -1,65 +1,69 @@
 # وضعیت پروژه ModuShop
 
-آخرین به‌روزرسانی: هم‌زمان با ادامهٔ پیاده‌سازی بر اساس Master Prompt کامل.
+آخرین به‌روزرسانی: ادامهٔ پیاده‌سازی Master Prompt — Shipping/Notification/Accounting/Promotion/Review/Document + Demo Seed.
 
 ## خلاصه صادقانه
 
-ModuShop یک Modular Monolith قابل بیلد است با Host واحد، ۱۸ ماژول لایه‌بندی‌شده، BuildingBlocks (CQRS/Outbox)، Frontend React، Docker Compose، و مستندات فارسی اولیه.
+ModuShop یک Modular Monolith قابل بیلد است با Host واحد، ۱۸ ماژول لایه‌بندی‌شده، BuildingBlocks (CQRS/Outbox)، Frontend React، Docker Compose، و مستندات فارسی.
 
 همهٔ نیازمندی‌های Definition of Done هنوز کامل نیست؛ تمرکز روی correctness معماری و vertical slice خرید بوده است.
 
-## ماژول‌های پیاده‌سازی‌شده (غنی)
+## ماژول‌های پیاده‌سازی‌شده (غنی / نیمه‌غنی)
 
 | ماژول | وضعیت | نکات |
 | --- | --- | --- |
 | Identity | غنی | JWT، Refresh، Roles/Permissions، Seed |
-| Catalog | غنی | Product/Category/Variant/Image |
-| Pricing | غنی | Effective dating + Money |
-| Inventory | غنی | Reserve/Release/Commit + RowVersion |
+| Catalog | غنی | Product/Category/Variant/Image + Demo Seed |
+| Pricing | غنی | Effective dating + Money + Demo Seed |
+| Inventory | غنی | Reserve/Release/Commit + RowVersion + Demo Seed |
 | Cart | غنی | Snapshot قیمت، Expiration |
-| Order | غنی | CustomerOrder + SellerOrderGroup + CheckoutSaga |
+| Order | غنی | CustomerOrder + SellerOrderGroup + CheckoutSaga + DiscountCode |
 | Payment | غنی | Idempotent callback + Simulated gateway |
 | Return | غنی | State machine + ReturnSaga |
-| Promotion | نیمه‌غنی | قواعد تخفیف دامنه؛ اتصال کامل Checkout ناقص |
+| Promotion | نیمه‌غنی | `IPromotionModuleApi` در Checkout؛ کد نمونه `SPRING10` |
+| Shipping | نیمه‌غنی | `Shipment` + `payment.succeeded` handler |
+| Notification | نیمه‌غنی | `NotificationMessage` + enqueue روی پرداخت موفق |
+| Accounting | نیمه‌غنی | Double-entry `JournalEntry` + idempotency key |
+| Review | نیمه‌غنی | `ProductReview` + moderation via Module API |
+| Document | نیمه‌غنی | `StoredDocument` metadata (MinIO key) |
+| Customer / Seller | نیمه‌غنی | Profile/Store |
 
 ## ماژول‌های ناقص / اسکلت
 
-Customer، Seller، Shipping، Review، Accounting، Notification، Document، Audit، Reporting — ساختار کامل دارند ولی بسیاری هنوز حول Root/اسکلت اولیه هستند.
+Audit، Reporting — ساختار دارند؛ Reporting بدون شکستن ownership کامل نشده.
 
 ## گردش‌های کاری
 
-- Checkout (کد): Cart → Reserve → Order → Payment → Confirm/Compensate
-- Payment duplicate callback: در Domain پوشش داده شده و Unit Test دارد
-- Inventory oversell: Unit Test دارد؛ Integration Testcontainers در نبود Docker skip می‌شود
-- Return/Refund saga: کد موجود؛ تست E2E کامل نشده
+- Checkout: Cart → Reserve → Order (با تخفیف اختیاری) → Payment → Confirm/Compensate
+- `payment.succeeded` fan-out: Checkout confirm + Accounting + Shipping + Notification (Outbox handlers)
+- Payment duplicate callback: Domain + Unit Test
+- Inventory oversell: Unit Test؛ Integration بدون Docker skip می‌شود
 
 ## تست‌ها (آخرین اجرای محلی)
 
-- UnitTests: پاس (حدود ۳۱)
-- ArchitectureTests: پاس (مرز ماژول با reflection)
-- IntegrationTests: کد concurrency موجود؛ بدون Docker اجرا نمی‌شود
+- UnitTests: پاس (۴۰+)
+- ArchitectureTests: پاس (۸)
+- IntegrationTests: concurrency موجود؛ بدون Docker skip
 - EndToEndTests: stub/compile
 
 ## محدودیت‌های شناخته‌شده
 
-1. Migration رسمی EF برای همه schemaها هنوز تولید/اعمال خودکار نشده؛ Identity از `EnsureCreated` استفاده می‌کند.
-2. مجموعهٔ مستندات Master Prompt (architecture 01–20، ADR-001..008، workflows، tutorials، challenges) ایجاد شده است؛ کیفیت آموزشی را می‌توان با مثال‌های اجرایی بیشتر غنی کرد.
-3. پوشهٔ `docs/challenges` با ۲۰ آزمایش آموزشی ایجاد شده است (فقط در docs؛ نه در src).
-4. Reporting بدون شکستن ownership کامل نشده.
-5. اجرای end-to-end واقعی نیاز به SQL Server در Docker دارد.
+1. Migration رسمی EF برای همه schemaها هنوز تولید/اعمال خودکار نشده؛ Dev از EnsureCreated/initializer استفاده می‌کند.
+2. Reporting بدون شکستن ownership کامل نشده.
+3. اجرای end-to-end واقعی نیاز به SQL Server در Docker دارد.
+4. Upload واقعی به MinIO برای Document هنوز mock/metadata است.
 
 ## تصمیم‌های معماری کلیدی
 
 - Modular Monolith نه Microservice
 - یک SQL Server با schema جدا
 - ارتباط بین‌ماژولی با Module API + Integration Event/Outbox
-- بدون Broker داخلی
-- بدون Distributed Transaction
+- بدون Broker داخلی و بدون Distributed Transaction
 
 ## تمرین‌های پیشنهادی بعدی برای یادگیرنده
 
 1. اضافه کردن Migration per-module و حذف EnsureCreated
-2. نوشتن Integration Test برای Outbox dispatcher crash
-3. اتصال Promotion به Checkout
+2. Integration Test برای Outbox dispatcher crash
+3. تکمیل Audit trail برای تغییرات Order/Payment
 4. استخراج فرضی Catalog به سرویس جدا (فقط طراحی)
-5. تکمیل Accounting double-entry برای PaymentSucceeded
+5. اتصال واقعی MinIO برای Document upload

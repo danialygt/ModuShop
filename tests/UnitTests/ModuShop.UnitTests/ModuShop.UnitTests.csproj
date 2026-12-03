@@ -19,6 +19,11 @@
     <ProjectReference Include="..\..\..\src\Modules\Promotion\ModuShop.Modules.Promotion.Domain\ModuShop.Modules.Promotion.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Customer\ModuShop.Modules.Customer.Domain\ModuShop.Modules.Customer.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Seller\ModuShop.Modules.Seller.Domain\ModuShop.Modules.Seller.Domain.csproj" />
+      <ProjectReference Include="..\..\..\src\Modules\Shipping\ModuShop.Modules.Shipping.Domain\ModuShop.Modules.Shipping.Domain.csproj" />
+      <ProjectReference Include="..\..\..\src\Modules\Notification\ModuShop.Modules.Notification.Domain\ModuShop.Modules.Notification.Domain.csproj" />
+      <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Contracts\ModuShop.BuildingBlocks.Contracts.csproj" />
+      <ProjectReference Include="..\..\..\src\Modules\Review\ModuShop.Modules.Review.Domain\ModuShop.Modules.Review.Domain.csproj" />
+      <ProjectReference Include="..\..\..\src\Modules\Document\ModuShop.Modules.Document.Domain\ModuShop.Modules.Document.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

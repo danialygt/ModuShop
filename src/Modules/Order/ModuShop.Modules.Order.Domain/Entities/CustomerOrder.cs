@@ -19,6 +19,8 @@ public sealed class CustomerOrder : AggregateRoot<Guid>
     public Guid? CartId { get; private set; }
     public OrderStatus Status { get; private set; }
     public Money TotalAmount { get; private set; }
+    public string? DiscountCode { get; private set; }
+    public Money? DiscountAmount { get; private set; }
     public DateTime PlacedAtUtc { get; private set; }
     public DateTime? PaidAtUtc { get; private set; }
     public DateTime? ConfirmedAtUtc { get; private set; }
@@ -32,7 +34,9 @@ public sealed class CustomerOrder : AggregateRoot<Guid>
     public static CustomerOrder Place(
         Guid customerId,
         Guid? cartId,
-        IEnumerable<OrderLineSnapshot> lines)
+        IEnumerable<OrderLineSnapshot> lines,
+        string? discountCode = null,
+        Money? discountAmount = null)
     {
         if (customerId == Guid.Empty)
             throw new DomainException("order.customer_required", "CustomerId is required.");
@@ -49,6 +53,8 @@ public sealed class CustomerOrder : AggregateRoot<Guid>
             CartId = cartId,
             Status = OrderStatus.PendingPayment,
             TotalAmount = Money.Zero(currency),
+            DiscountCode = string.IsNullOrWhiteSpace(discountCode) ? null : discountCode.Trim().ToUpperInvariant(),
+            DiscountAmount = discountAmount,
             PlacedAtUtc = DateTime.UtcNow
         };
 
@@ -64,7 +70,11 @@ public sealed class CustomerOrder : AggregateRoot<Guid>
             group.AddItem(line.ProductId, line.ProductName, line.Quantity, line.UnitPrice);
         }
 
-        order.TotalAmount = order.Items.Aggregate(Money.Zero(currency), (acc, i) => acc.Add(i.LineTotal));
+        var subtotal = order.Items.Aggregate(Money.Zero(currency), (acc, i) => acc.Add(i.LineTotal));
+        order.TotalAmount = discountAmount is null ? subtotal : subtotal.Subtract(discountAmount);
+        if (order.TotalAmount.Amount < 0)
+            throw new DomainException("order.discount_invalid", "Discount cannot exceed order subtotal.");
+
         order.RaiseDomainEvent(new OrderPlacedDomainEvent(order.Id, customerId, order.TotalAmount.Amount, order.TotalAmount.Currency));
         return order;
     }

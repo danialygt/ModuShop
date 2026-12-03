@@ -4,6 +4,7 @@
     <ProjectReference Include="..\ModuShop.Modules.Document.Application\ModuShop.Modules.Document.Application.csproj" />
     <ProjectReference Include="..\ModuShop.Modules.Document.Infrastructure\ModuShop.Modules.Document.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\ModuShop.BuildingBlocks.Application\ModuShop.BuildingBlocks.Application.csproj" />
+      <ProjectReference Include="..\..\..\BuildingBlocks\ModuShop.BuildingBlocks.Contracts\ModuShop.BuildingBlocks.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

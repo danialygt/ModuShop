@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Promotion.Application.Abstractions;
@@ -24,6 +25,7 @@ public static class PromotionModuleDependencyInjection
         services.AddScoped<IPromotionRepository, PromotionRepository>();
         services.AddScoped<IPromotionUnitOfWork, PromotionUnitOfWork>();
         services.AddScoped<IPromotionReadStore, PromotionReadStore>();
+        services.AddScoped<IPromotionModuleApi, PromotionModuleApi>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<PromotionDbContext>()));

@@ -14,11 +14,20 @@ public sealed class ReviewDbContext : ModuleDbContextBase
 
     protected override string Schema => "review";
 
-    public DbSet<ReviewRoot> Roots => Set<ReviewRoot>();
+    public DbSet<ProductReview> Reviews => Set<ProductReview>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ReviewDbContext).Assembly);
+
+        modelBuilder.Entity<ProductReview>(b =>
+        {
+            b.ToTable("ProductReviews", "review");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Body).HasMaxLength(4000);
+            b.HasIndex(x => new { x.ProductId, x.CustomerId });
+            b.Ignore(x => x.DomainEvents);
+        });
     }
 }

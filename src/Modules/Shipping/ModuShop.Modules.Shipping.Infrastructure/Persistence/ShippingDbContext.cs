@@ -14,11 +14,20 @@ public sealed class ShippingDbContext : ModuleDbContextBase
 
     protected override string Schema => "shipping";
 
-    public DbSet<ShippingRoot> Roots => Set<ShippingRoot>();
+    public DbSet<Shipment> Shipments => Set<Shipment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ShippingDbContext).Assembly);
+        modelBuilder.Entity<Shipment>(b =>
+        {
+            b.ToTable("Shipments", "shipping");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Status).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.TrackingNumber).HasMaxLength(100);
+            b.Property(x => x.OrderItemIdsJson).HasMaxLength(4000).IsRequired();
+            b.Ignore(x => x.DomainEvents);
+            b.Ignore(x => x.OrderItemIds);
+        });
     }
 }

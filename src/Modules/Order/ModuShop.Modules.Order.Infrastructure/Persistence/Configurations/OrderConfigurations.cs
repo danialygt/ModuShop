@@ -15,6 +15,7 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<OrderAggregate
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(50).IsRequired();
         builder.Property(x => x.CancellationReason).HasMaxLength(500);
+        builder.Property(x => x.DiscountCode).HasMaxLength(50);
         builder.Property(x => x.RowVersion).IsRowVersion();
         builder.Ignore(x => x.DomainEvents);
         builder.Ignore(x => x.Items);
@@ -23,6 +24,12 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<OrderAggregate
         {
             money.Property(m => m.Amount).HasColumnName("TotalAmount").HasPrecision(18, 2);
             money.Property(m => m.Currency).HasColumnName("Currency").HasMaxLength(3);
+        });
+
+        builder.OwnsOne(x => x.DiscountAmount, money =>
+        {
+            money.Property(m => m.Amount).HasColumnName("DiscountAmount").HasPrecision(18, 2);
+            money.Property(m => m.Currency).HasColumnName("DiscountCurrency").HasMaxLength(3);
         });
 
         builder.HasMany(x => x.SellerGroups)

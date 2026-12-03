@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
-using ModuShop.Modules.Shipping.Application.Abstractions;
 using ModuShop.Modules.Shipping.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Shipping.Infrastructure;
@@ -21,9 +21,9 @@ public static class ShippingModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "shipping");
             }));
 
-        services.AddScoped<IShippingRepository, ShippingRepository>();
-        services.AddScoped<IShippingUnitOfWork, ShippingUnitOfWork>();
-        services.AddScoped<IShippingReadStore, ShippingReadStore>();
+        services.AddScoped<IShippingModuleApi, ShippingModuleApi>();
+
+                services.AddScoped<IIntegrationEventHandler, PaymentSucceededShippingHandler>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<ShippingDbContext>()));

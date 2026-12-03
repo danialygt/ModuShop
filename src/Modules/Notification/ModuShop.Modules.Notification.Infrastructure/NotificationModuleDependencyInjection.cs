@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
-using ModuShop.Modules.Notification.Application.Abstractions;
 using ModuShop.Modules.Notification.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Notification.Infrastructure;
@@ -21,9 +21,9 @@ public static class NotificationModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "notification");
             }));
 
-        services.AddScoped<INotificationRepository, NotificationRepository>();
-        services.AddScoped<INotificationUnitOfWork, NotificationUnitOfWork>();
-        services.AddScoped<INotificationReadStore, NotificationReadStore>();
+        services.AddScoped<INotificationModuleApi, NotificationModuleApi>();
+
+                services.AddScoped<IIntegrationEventHandler, PaymentSucceededNotificationHandler>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<NotificationDbContext>()));

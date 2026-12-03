@@ -14,11 +14,22 @@ public sealed class DocumentDbContext : ModuleDbContextBase
 
     protected override string Schema => "document";
 
-    public DbSet<DocumentRoot> Roots => Set<DocumentRoot>();
+    public DbSet<StoredDocument> Documents => Set<StoredDocument>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DocumentDbContext).Assembly);
+
+        modelBuilder.Entity<StoredDocument>(b =>
+        {
+            b.ToTable("StoredDocuments", "document");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.FileName).HasMaxLength(260).IsRequired();
+            b.Property(x => x.ContentType).HasMaxLength(120).IsRequired();
+            b.Property(x => x.StorageKey).HasMaxLength(500).IsRequired();
+            b.HasIndex(x => x.StorageKey).IsUnique();
+            b.Property(x => x.RelatedEntityType).HasMaxLength(100);
+            b.Ignore(x => x.DomainEvents);
+        });
     }
 }

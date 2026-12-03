@@ -3,7 +3,6 @@ using ModuShop.BuildingBlocks.Domain.Abstractions;
 using ModuShop.BuildingBlocks.Domain.ValueObjects;
 using ModuShop.Modules.Order.Application.Abstractions;
 using ModuShop.Modules.Order.Domain.Entities;
-using OrderAggregate = ModuShop.Modules.Order.Domain.Entities.CustomerOrder;
 using ModuShop.Modules.Order.Domain.Enums;
 using ModuShop.Modules.Order.Domain.Sagas;
 
@@ -11,15 +10,20 @@ namespace ModuShop.Modules.Order.Application.Checkout;
 
 public interface ICheckoutProcessManager
 {
-    Task<Result<CheckoutStartResult>> StartAsync(Guid cartId, Guid customerId, CancellationToken cancellationToken = default);
+    Task<Result<CheckoutStartResult>> StartAsync(
+        Guid cartId,
+        Guid customerId,
+        string? discountCode = null,
+        CancellationToken cancellationToken = default);
+
     Task<Result> HandlePaymentSucceededAsync(Guid orderId, Guid paymentId, CancellationToken cancellationToken = default);
     Task<Result> HandlePaymentFailedAsync(Guid orderId, string reason, CancellationToken cancellationToken = default);
 }
 
-public sealed record CheckoutStartResult(Guid SagaId, Guid OrderId, Guid PaymentId);
+public sealed record CheckoutStartResult(Guid SagaId, Guid OrderId, Guid PaymentId, decimal PayableAmount, string Currency);
 
 /// <summary>
-/// Coordinates validate cart -> reserve inventory -> create pending order -> initiate payment,
+/// Coordinates validate cart -> optional promotion -> reserve inventory -> create pending order -> initiate payment,
 /// with compensation (release inventory) on payment failure.
 /// </summary>
 public sealed class CheckoutProcessManager : ICheckoutProcessManager
@@ -27,6 +31,7 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
     private readonly ICartModuleApi _cart;
     private readonly IInventoryModuleApi _inventory;
     private readonly IPaymentModuleApi _payment;
+    private readonly IPromotionModuleApi _promotions;
     private readonly IOrderRepository _orders;
     private readonly ICheckoutSagaRepository _sagas;
     private readonly IOrderUnitOfWork _unitOfWork;
@@ -35,6 +40,7 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
         ICartModuleApi cart,
         IInventoryModuleApi inventory,
         IPaymentModuleApi payment,
+        IPromotionModuleApi promotions,
         IOrderRepository orders,
         ICheckoutSagaRepository sagas,
         IOrderUnitOfWork unitOfWork)
@@ -42,6 +48,7 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
         _cart = cart;
         _inventory = inventory;
         _payment = payment;
+        _promotions = promotions;
         _orders = orders;
         _sagas = sagas;
         _unitOfWork = unitOfWork;
@@ -50,6 +57,7 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
     public async Task<Result<CheckoutStartResult>> StartAsync(
         Guid cartId,
         Guid customerId,
+        string? discountCode = null,
         CancellationToken cancellationToken = default)
     {
         var saga = CheckoutSaga.Start(cartId, customerId);
@@ -70,7 +78,26 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
             return Result.Failure<CheckoutStartResult>("checkout.cart_owner_mismatch", "Cart does not belong to customer.");
         }
 
-        saga.MarkCartValidated(cart.TotalAmount, cart.Currency);
+        Money? discountAmount = null;
+        string? normalizedCode = null;
+        var payable = cart.TotalAmount;
+
+        if (!string.IsNullOrWhiteSpace(discountCode))
+        {
+            var quote = await _promotions.QuoteAsync(discountCode, cart.TotalAmount, cart.Currency, cancellationToken);
+            if (quote.IsFailure)
+            {
+                saga.MarkFailed(quote.ErrorMessage ?? "Promotion failed.");
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                return Result.Failure<CheckoutStartResult>(quote.ErrorCode!, quote.ErrorMessage!);
+            }
+
+            discountAmount = Money.Of(quote.Value.DiscountAmount, quote.Value.Currency);
+            payable = quote.Value.PayableAmount;
+            normalizedCode = quote.Value.Code;
+        }
+
+        saga.MarkCartValidated(payable, cart.Currency);
 
         var reserved = new List<Guid>();
         foreach (var item in cart.Items)
@@ -103,7 +130,7 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
             i.Quantity,
             Money.Of(i.UnitPrice, i.Currency)));
 
-        var order = CustomerOrder.Place(customerId, cartId, lines);
+        var order = CustomerOrder.Place(customerId, cartId, lines, normalizedCode, discountAmount);
         await _orders.AddAsync(order, cancellationToken);
         saga.MarkOrderCreated(order.Id);
 
@@ -128,7 +155,12 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
         await _cart.ClearCartAsync(cartId, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(new CheckoutStartResult(saga.Id, order.Id, payment.Value));
+        return Result.Success(new CheckoutStartResult(
+            saga.Id,
+            order.Id,
+            payment.Value,
+            order.TotalAmount.Amount,
+            order.TotalAmount.Currency));
     }
 
     public async Task<Result> HandlePaymentSucceededAsync(

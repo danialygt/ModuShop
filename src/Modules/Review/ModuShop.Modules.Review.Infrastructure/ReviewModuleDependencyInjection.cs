@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
-using ModuShop.Modules.Review.Application.Abstractions;
 using ModuShop.Modules.Review.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Review.Infrastructure;
@@ -21,10 +21,7 @@ public static class ReviewModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "review");
             }));
 
-        services.AddScoped<IReviewRepository, ReviewRepository>();
-        services.AddScoped<IReviewUnitOfWork, ReviewUnitOfWork>();
-        services.AddScoped<IReviewReadStore, ReviewReadStore>();
-
+        services.AddScoped<IReviewModuleApi, ReviewModuleApi>();
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<ReviewDbContext>()));
 

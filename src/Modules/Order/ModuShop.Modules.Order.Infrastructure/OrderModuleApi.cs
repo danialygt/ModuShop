@@ -31,6 +31,7 @@ public sealed class OrderModuleApi : IOrderModuleApi
             order.TotalAmount.Amount,
             order.TotalAmount.Currency,
             order.Items.Select(i => new ContractOrderItemDto(
+                i.Id,
                 i.ProductId,
                 i.SellerId,
                 i.ProductName,

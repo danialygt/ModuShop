@@ -20,6 +20,7 @@ public sealed record OrderDto(
     IReadOnlyList<OrderItemDto> Items);
 
 public sealed record OrderItemDto(
+    Guid ItemId,
     Guid ProductId,
     Guid SellerId,
     string ProductName,

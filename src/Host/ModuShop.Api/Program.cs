@@ -37,6 +37,7 @@ try
 
     await app.InitializeDevelopmentDatabasesAsync();
     await IdentitySeeder.SeedAsync(app.Services);
+    await app.SeedDemoCatalogAsync();
 
     app.UseSerilogRequestLogging();
     app.UseSwagger();
