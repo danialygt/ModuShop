@@ -1,0 +1,41 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.DotSettings.user
+TestResults/
+coverage*/
+*.nupkg
+
+## Node
+node_modules/
+dist/
+frontend/**/dist/
+*.local
+.npm
+.vite
+
+## IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+## Secrets / env
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+
+## Docker / data
+infra/docker/data/
+*.log
+
+## MinIO / Hangfire local
+.tmp/
