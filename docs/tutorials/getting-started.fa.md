@@ -39,6 +39,6 @@ dotnet test tests/EndToEndTests/ModuShop.EndToEndTests         # stubهای مس
 
 ## مطالعهٔ پیشنهادی
 
-1. `docs/architecture/overview.fa.md`
-2. `docs/workflows/checkout.fa.md`
-3. `docs/architecture/transactions-and-sagas.fa.md`
+1. `docs/architecture/01-overview.fa.md`
+2. `docs/workflows/checkout-sequence.fa.md`
+3. `docs/architecture/12-transaction-management.fa.md`

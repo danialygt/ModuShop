@@ -52,9 +52,9 @@
 ### Phase 5 — Frontend (انجام‌شده برای دمو)
 `frontend/modushop-web` با صفحات اصلی و build موفق.
 
-### Phase 6 — مستندات و اعتبارسنجی (در جریان)
-- گسترش مجموعهٔ docs طبق Master Prompt
-- `PROJECT-STATUS.fa.md`
+### Phase 6 — مستندات و اعتبارسنجی (عمدتاً انجام‌شده برای docs)
+- مجموعهٔ docs طبق Master Prompt: architecture 01–20، ADRها، workflows، tutorials، challenges
+- `PROJECT-STATUS.fa.md` و ایندکس `docs/README.fa.md`
 - Docker Compose موجود؛ اجرای کامل وابسته به Docker/SQL در محیط
 
 ## قوانین کاری جاری

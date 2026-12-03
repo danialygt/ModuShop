@@ -43,8 +43,8 @@ Customer، Seller، Shipping، Review، Accounting، Notification، Document، A
 ## محدودیت‌های شناخته‌شده
 
 1. Migration رسمی EF برای همه schemaها هنوز تولید/اعمال خودکار نشده؛ Identity از `EnsureCreated` استفاده می‌کند.
-2. مجموعهٔ کامل مستندات Master Prompt (۲۰ فایل architecture + ۸ ADR + tutorials) هنوز ناقص است.
-3. پوشهٔ آزمایش‌های آموزشی (Architectural Challenges) هنوز ایجاد نشده.
+2. مجموعهٔ مستندات Master Prompt (architecture 01–20، ADR-001..008، workflows، tutorials، challenges) ایجاد شده است؛ کیفیت آموزشی را می‌توان با مثال‌های اجرایی بیشتر غنی کرد.
+3. پوشهٔ `docs/challenges` با ۲۰ آزمایش آموزشی ایجاد شده است (فقط در docs؛ نه در src).
 4. Reporting بدون شکستن ownership کامل نشده.
 5. اجرای end-to-end واقعی نیاز به SQL Server در Docker دارد.
 
