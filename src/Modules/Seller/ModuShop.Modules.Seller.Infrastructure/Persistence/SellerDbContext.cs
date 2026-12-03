@@ -14,11 +14,22 @@ public sealed class SellerDbContext : ModuleDbContextBase
 
     protected override string Schema => "seller";
 
-    public DbSet<SellerRoot> Roots => Set<SellerRoot>();
+    public DbSet<SellerStore> Sellers => Set<SellerStore>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(SellerDbContext).Assembly);
+
+        modelBuilder.Entity<SellerStore>(b =>
+        {
+            b.ToTable("Sellers", "seller");
+            b.HasKey(x => x.Id);
+            b.HasIndex(x => x.OwnerUserId);
+            b.HasIndex(x => x.Slug).IsUnique();
+            b.Property(x => x.StoreName).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Slug).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Status).HasConversion<string>().HasMaxLength(40);
+            b.Ignore(x => x.DomainEvents);
+        });
     }
 }

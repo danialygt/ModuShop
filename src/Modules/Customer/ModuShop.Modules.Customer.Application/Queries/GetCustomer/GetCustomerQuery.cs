@@ -6,7 +6,7 @@ namespace ModuShop.Modules.Customer.Application.Queries.GetCustomer;
 
 public sealed record GetCustomerQuery(Guid Id) : IQuery<CustomerDto>;
 
-public sealed record CustomerDto(Guid Id, string Name, string Status, DateTime CreatedAtUtc);
+public sealed record CustomerDto(Guid Id, Guid UserId, string FullName, string Email, string? Phone, DateTime CreatedAtUtc);
 
 public sealed class GetCustomerQueryHandler : IQueryHandler<GetCustomerQuery, CustomerDto>
 {
@@ -17,8 +17,8 @@ public sealed class GetCustomerQueryHandler : IQueryHandler<GetCustomerQuery, Cu
     public async Task<Result<CustomerDto>> Handle(GetCustomerQuery request, CancellationToken cancellationToken)
     {
         var dto = await _readStore.GetByIdAsync(request.Id, cancellationToken);
-        if (dto is null)
-            return Result.Failure<CustomerDto>("customer.not_found", "Customer not found.");
-        return Result.Success(dto);
+        return dto is null
+            ? Result.Failure<CustomerDto>("customer.not_found", "Customer not found.")
+            : Result.Success(dto);
     }
 }

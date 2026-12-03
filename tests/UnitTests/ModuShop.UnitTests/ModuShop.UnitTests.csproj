@@ -17,6 +17,8 @@
     <ProjectReference Include="..\..\..\src\Modules\Payment\ModuShop.Modules.Payment.Domain\ModuShop.Modules.Payment.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Accounting\ModuShop.Modules.Accounting.Domain\ModuShop.Modules.Accounting.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Promotion\ModuShop.Modules.Promotion.Domain\ModuShop.Modules.Promotion.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Customer\ModuShop.Modules.Customer.Domain\ModuShop.Modules.Customer.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Seller\ModuShop.Modules.Seller.Domain\ModuShop.Modules.Seller.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

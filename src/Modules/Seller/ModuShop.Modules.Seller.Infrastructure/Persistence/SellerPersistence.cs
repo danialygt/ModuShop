@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using ModuShop.Modules.Seller.Application.Abstractions;
 using ModuShop.Modules.Seller.Application.Queries.GetSeller;
 using ModuShop.Modules.Seller.Domain.Entities;
-using ModuShop.Modules.Seller.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Seller.Infrastructure.Persistence;
 
@@ -12,11 +11,11 @@ public sealed class SellerRepository : ISellerRepository
 
     public SellerRepository(SellerDbContext db) => _db = db;
 
-    public Task<SellerRoot?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => _db.Roots.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    public Task<SellerStore?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => _db.Sellers.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    public async Task AddAsync(SellerRoot aggregate, CancellationToken cancellationToken = default)
-        => await _db.Roots.AddAsync(aggregate, cancellationToken);
+    public async Task AddAsync(SellerStore aggregate, CancellationToken cancellationToken = default)
+        => await _db.Sellers.AddAsync(aggregate, cancellationToken);
 }
 
 public sealed class SellerUnitOfWork : ISellerUnitOfWork
@@ -37,9 +36,9 @@ public sealed class SellerReadStore : ISellerReadStore
 
     public async Task<SellerDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _db.Roots.AsNoTracking()
+        return await _db.Sellers.AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(x => new SellerDto(x.Id, x.Name, x.Status, x.CreatedAtUtc))
+            .Select(x => new SellerDto(x.Id, x.OwnerUserId, x.StoreName, x.Slug, x.Status, x.CreatedAtUtc))
             .FirstOrDefaultAsync(cancellationToken);
     }
 }

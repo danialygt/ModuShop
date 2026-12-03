@@ -35,6 +35,7 @@ try
 
     var app = builder.Build();
 
+    await app.InitializeDevelopmentDatabasesAsync();
     await IdentitySeeder.SeedAsync(app.Services);
 
     app.UseSerilogRequestLogging();

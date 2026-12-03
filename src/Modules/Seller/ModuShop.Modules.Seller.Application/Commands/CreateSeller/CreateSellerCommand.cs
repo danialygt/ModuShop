@@ -6,13 +6,14 @@ using ModuShop.Modules.Seller.Domain.Entities;
 
 namespace ModuShop.Modules.Seller.Application.Commands.CreateSeller;
 
-public sealed record CreateSellerCommand(string Name) : ICommand<Guid>;
+public sealed record CreateSellerCommand(Guid OwnerUserId, string StoreName) : ICommand<Guid>;
 
 public sealed class CreateSellerCommandValidator : AbstractValidator<CreateSellerCommand>
 {
     public CreateSellerCommandValidator()
     {
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.OwnerUserId).NotEmpty();
+        RuleFor(x => x.StoreName).NotEmpty().MaximumLength(200);
     }
 }
 
@@ -29,9 +30,16 @@ public sealed class CreateSellerCommandHandler : ICommandHandler<CreateSellerCom
 
     public async Task<Result<Guid>> Handle(CreateSellerCommand request, CancellationToken cancellationToken)
     {
-        var entity = SellerRoot.Create(request.Name);
-        await _repository.AddAsync(entity, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result.Success(entity.Id);
+        try
+        {
+            var entity = SellerStore.Register(request.OwnerUserId, request.StoreName);
+            await _repository.AddAsync(entity, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return Result.Success(entity.Id);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<Guid>(ex.Code, ex.Message);
+        }
     }
 }

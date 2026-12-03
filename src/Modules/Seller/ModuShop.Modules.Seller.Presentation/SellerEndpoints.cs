@@ -2,8 +2,10 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using ModuShop.Modules.Seller.Application.Abstractions;
 using ModuShop.Modules.Seller.Application.Commands.CreateSeller;
 using ModuShop.Modules.Seller.Application.Queries.GetSeller;
+using ModuShop.Modules.Seller.Domain.Entities;
 
 namespace ModuShop.Modules.Seller.Presentation;
 
@@ -19,6 +21,24 @@ public static class SellerEndpoints
             return result.IsSuccess
                 ? Results.Created($"/api/seller/{result.Value}", new { id = result.Value })
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
+        });
+
+        group.MapPost("/{id:guid}/approve", async (Guid id, ISellerRepository repository, ISellerUnitOfWork unitOfWork) =>
+        {
+            var seller = await repository.GetByIdAsync(id);
+            if (seller is null)
+                return Results.NotFound();
+
+            try
+            {
+                seller.Approve();
+                await unitOfWork.SaveChangesAsync();
+                return Results.Ok(new { id, status = seller.Status.ToString() });
+            }
+            catch (Exception ex)
+            {
+                return Results.BadRequest(new { message = ex.Message });
+            }
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>

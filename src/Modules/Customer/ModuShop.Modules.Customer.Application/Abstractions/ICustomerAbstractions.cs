@@ -5,8 +5,9 @@ namespace ModuShop.Modules.Customer.Application.Abstractions;
 
 public interface ICustomerRepository
 {
-    Task<CustomerRoot?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
-    Task AddAsync(CustomerRoot aggregate, CancellationToken cancellationToken = default);
+    Task<CustomerProfile?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<CustomerProfile?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task AddAsync(CustomerProfile aggregate, CancellationToken cancellationToken = default);
 }
 
 public interface ICustomerUnitOfWork
