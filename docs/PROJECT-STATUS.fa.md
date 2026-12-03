@@ -43,7 +43,8 @@ ModuShop یک Modular Monolith قابل بیلد است با Host واحد، ۱�
 
 ## تست‌ها (آخرین اجرای محلی)
 
-- UnitTests: پاس (۴۰+/در حال رشد)
+- UnitTests: پاس (۴۸)
+- Hangfire job: `inventory-expire-reservations`
 - ArchitectureTests: پاس (۸)
 - IntegrationTests: concurrency موجود؛ بدون Docker skip
 - EndToEndTests: stub/compile
