@@ -36,6 +36,10 @@ appsettings.*.local.json
 ## Docker / data
 infra/docker/data/
 *.log
+*.db
+*.db-shm
+*.db-wal
+.data/
 
 ## MinIO / Hangfire local
 .tmp/

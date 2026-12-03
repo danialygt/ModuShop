@@ -27,8 +27,7 @@
 - Demo seed کاتالوگ/قیمت/موجودی/`SPRING10`
 
 باقیماندهٔ Phase 2:
-- Migration رسمی به‌جای EnsureCreated برای همه schemaها
-- همراستایی کامل UX فرانت با auth/cart persistence
+- همراستایی کامل‌تر UX فرانت با persistence واقعی سفارش‌ها
 
 ### Phase 3 — Advanced Architecture (عمدتاً انجام‌شده در کد)
 - Outbox در `ModuleDbContextBase`
@@ -37,19 +36,20 @@
 - Optimistic concurrency در Inventory
 - Hangfire: Outbox dispatcher + `ExpireReservationsJob`
 - `payment.succeeded` fan-out: Checkout, Accounting, Shipping, Notification, Audit, Reporting
+- Integration tests: Outbox dispatch + Accounting idempotency (SQLite، بدون Docker)
 
 باقیمانده:
-- Integration testهای Outbox/Inbox/Saga recovery روی SQL واقعی
+- Integration test concurrency/saga recovery روی SQL واقعی (Testcontainers) وقتی Docker در دسترس است
 
 ### Phase 4 — ماژول‌های باقی‌مانده (نیمه‌غنی)
-همهٔ ۱۸ ماژول حداقل دامنهٔ واقعی دارند:
-- Shipping / Notification / Accounting / Promotion / Review / Document / Audit / Reporting / Customer / Seller
+همهٔ ۱۸ ماژول دامنهٔ واقعی + `InitialCreate` migration دارند.
+Document: Local storage پیش‌فرض + MinIO اختیاری + `/api/documents/upload`.
 
 ### Phase 5 — Frontend (دمو هم‌راستا با API)
 `frontend/modushop-web`: checkout با `cartId/customerId/discountCode`، reporting daily sales در ادمین.
 
 ### Phase 6 — مستندات و اعتبارسنجی
-- docs فارسی Master Prompt + `PROJECT-STATUS.fa.md`
+- docs فارسی + `migrations.fa.md`
 - Docker Compose موجود؛ E2E کامل وابسته به SQL/Docker
 
 ## قوانین کاری جاری
@@ -62,6 +62,6 @@
 
 ## اولویت بعدی
 
-1. EF Migrations per-module
-2. Integration tests روی SQL (Testcontainers) برای Outbox/Idempotency
-3. MinIO upload واقعی برای Document
+1. E2E روی Docker Compose (SQL + API + frontend)
+2. لیست سفارش‌های واقعی در فرانت
+3. Inbox consumer idempotency test روی SQL

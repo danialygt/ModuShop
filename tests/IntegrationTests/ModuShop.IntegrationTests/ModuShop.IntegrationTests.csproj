@@ -9,8 +9,10 @@
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Moq" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Testcontainers" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="xunit" />
@@ -20,6 +22,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Modules\Inventory\ModuShop.Modules.Inventory.Domain\ModuShop.Modules.Inventory.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Inventory\ModuShop.Modules.Inventory.Infrastructure\ModuShop.Modules.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Payment\ModuShop.Modules.Payment.Infrastructure\ModuShop.Modules.Payment.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Accounting\ModuShop.Modules.Accounting.Infrastructure\ModuShop.Modules.Accounting.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Infrastructure\ModuShop.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Contracts\ModuShop.BuildingBlocks.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

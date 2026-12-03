@@ -16,5 +16,15 @@ public interface IDocumentModuleApi : IModuleApi
         string? relatedEntityType = null,
         CancellationToken cancellationToken = default);
 
+    Task<Result<Guid>> UploadAndRegisterAsync(
+        Stream content,
+        string fileName,
+        string contentType,
+        string kind,
+        Guid? ownerUserId = null,
+        Guid? relatedEntityId = null,
+        string? relatedEntityType = null,
+        CancellationToken cancellationToken = default);
+
     Task<Result> SoftDeleteAsync(Guid documentId, CancellationToken cancellationToken = default);
 }

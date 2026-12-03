@@ -23,7 +23,7 @@ public static class IdentitySeeder
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("IdentitySeeder");
 
-        await db.Database.EnsureCreatedAsync(cancellationToken);
+        // Schema is applied by DatabaseInitializer (MigrateAsync). Seeder only inserts demo users/roles.
 
         foreach (var roleName in AppRoles.All)
         {
