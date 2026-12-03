@@ -14,6 +14,8 @@ export function Layout() {
           <NavLink to="/">Catalog</NavLink>
           {user && <NavLink to="/cart">Cart</NavLink>}
           {user && <NavLink to="/orders">Orders</NavLink>}
+          {user && <NavLink to="/returns">Returns</NavLink>}
+          {user && hasRole('Customer', 'Admin') && <NavLink to="/customer">Customer</NavLink>}
           {hasRole('Seller') && <NavLink to="/seller">Seller</NavLink>}
           {hasRole('Admin') && <NavLink to="/admin">Admin</NavLink>}
         </nav>

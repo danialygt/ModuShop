@@ -7,11 +7,13 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { CartPage } from './pages/CartPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { CustomerDashboardPage } from './pages/CustomerDashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { PaymentSimulationPage } from './pages/PaymentSimulationPage';
 import { ProductDetailsPage } from './pages/ProductDetailsPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ReturnsPage } from './pages/ReturnsPage';
 import { SellerDashboardPage } from './pages/SellerDashboardPage';
 
 const queryClient = new QueryClient({
@@ -63,6 +65,22 @@ export default function App() {
                 element={
                   <RequireAuth>
                     <OrdersPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="returns"
+                element={
+                  <RequireAuth>
+                    <ReturnsPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="customer"
+                element={
+                  <RequireAuth roles={['Customer', 'Admin']}>
+                    <CustomerDashboardPage />
                   </RequireAuth>
                 }
               />

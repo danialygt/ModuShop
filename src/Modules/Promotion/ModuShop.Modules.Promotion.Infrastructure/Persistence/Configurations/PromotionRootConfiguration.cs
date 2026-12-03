@@ -17,6 +17,9 @@ public sealed class PromotionRootConfiguration : IEntityTypeConfiguration<Promot
         builder.Property(x => x.DiscountType).HasConversion<string>().HasMaxLength(50);
         builder.Property(x => x.DiscountValue).HasPrecision(18, 4);
         builder.Property(x => x.CreatedAtUtc).IsRequired();
+        builder.Property(x => x.UsageLimit);
+        builder.Property(x => x.UsageCount).IsRequired();
+        builder.Property(x => x.ExpiresAtUtc);
         builder.Property(x => x.RowVersion).IsRowVersion();
         builder.Ignore(x => x.DomainEvents);
 

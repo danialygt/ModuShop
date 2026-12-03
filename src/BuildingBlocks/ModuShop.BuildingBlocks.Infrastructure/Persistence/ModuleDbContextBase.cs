@@ -38,9 +38,9 @@ public abstract class ModuleDbContextBase : DbContext
         modelBuilder.Entity<InboxMessage>(b =>
         {
             b.ToTable("InboxMessages", Schema);
-            b.HasKey(x => x.Id);
+            // EventId + Consumer: same event can be consumed by multiple handlers exactly once each.
+            b.HasKey(x => new { x.Id, x.Consumer });
             b.Property(x => x.Consumer).HasMaxLength(200).IsRequired();
-            b.HasIndex(x => new { x.Id, x.Consumer }).IsUnique();
         });
 
         base.OnModelCreating(modelBuilder);

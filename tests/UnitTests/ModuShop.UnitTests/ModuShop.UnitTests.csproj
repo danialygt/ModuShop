@@ -26,6 +26,7 @@
       <ProjectReference Include="..\..\..\src\Modules\Document\ModuShop.Modules.Document.Domain\ModuShop.Modules.Document.Domain.csproj" />
       <ProjectReference Include="..\..\..\src\Modules\Audit\ModuShop.Modules.Audit.Domain\ModuShop.Modules.Audit.Domain.csproj" />
       <ProjectReference Include="..\..\..\src\Modules\Reporting\ModuShop.Modules.Reporting.Domain\ModuShop.Modules.Reporting.Domain.csproj" />
+      <ProjectReference Include="..\..\..\src\Modules\Return\ModuShop.Modules.Return.Domain\ModuShop.Modules.Return.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

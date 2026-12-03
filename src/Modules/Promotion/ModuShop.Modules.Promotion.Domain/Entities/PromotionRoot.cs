@@ -26,6 +26,9 @@ public sealed class PromotionRoot : AggregateRoot<Guid>
     public decimal DiscountValue { get; private set; }
     public Money? MinimumOrderAmount { get; private set; }
     public Money? MaximumDiscountAmount { get; private set; }
+    public int? UsageLimit { get; private set; }
+    public int UsageCount { get; private set; }
+    public DateTime? ExpiresAtUtc { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
     public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
 
@@ -57,10 +60,25 @@ public sealed class PromotionRoot : AggregateRoot<Guid>
     public static PromotionRoot Create(string name) =>
         CreatePercentage(name, name.Trim().ToUpperInvariant(), 10);
 
+    public void ConfigureLimits(int? usageLimit, DateTime? expiresAtUtc)
+    {
+        if (usageLimit is < 1)
+            throw new DomainException("promotion.usage_limit_invalid", "Usage limit must be at least 1.");
+        UsageLimit = usageLimit;
+        ExpiresAtUtc = expiresAtUtc;
+    }
+
+    public void Redeem()
+    {
+        EnsureRedeemable();
+        UsageCount += 1;
+        if (UsageLimit is not null && UsageCount >= UsageLimit)
+            Status = "Exhausted";
+    }
+
     public Money CalculateDiscount(Money orderTotal)
     {
-        if (Status != "Active")
-            throw new DomainException("promotion.inactive", "Promotion is not active.");
+        EnsureRedeemable();
         if (orderTotal.Amount < 0)
             throw new DomainException("promotion.order_total_invalid", "Order total cannot be negative.");
 
@@ -91,6 +109,16 @@ public sealed class PromotionRoot : AggregateRoot<Guid>
             return;
         Status = "Inactive";
         RaiseDomainEvent(new PromotionDeactivatedDomainEvent(Id));
+    }
+
+    private void EnsureRedeemable()
+    {
+        if (Status != "Active")
+            throw new DomainException("promotion.inactive", "Promotion is not active.");
+        if (ExpiresAtUtc is not null && ExpiresAtUtc <= DateTime.UtcNow)
+            throw new DomainException("promotion.expired", "Promotion has expired.");
+        if (UsageLimit is not null && UsageCount >= UsageLimit)
+            throw new DomainException("promotion.usage_exhausted", "Promotion usage limit reached.");
     }
 
     private static PromotionRoot CreateCore(

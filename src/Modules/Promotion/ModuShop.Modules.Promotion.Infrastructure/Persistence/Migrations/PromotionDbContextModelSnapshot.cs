@@ -26,11 +26,9 @@ namespace ModuShop.Modules.Promotion.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ModuShop.BuildingBlocks.Infrastructure.Persistence.Inbox.InboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Consumer")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -40,10 +38,7 @@ namespace ModuShop.Modules.Promotion.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("ReceivedOnUtc")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("Id", "Consumer")
-                        .IsUnique();
+                    b.HasKey("Id", "Consumer");
 
                     b.ToTable("InboxMessages", "promotion");
                 });
@@ -108,6 +103,9 @@ namespace ModuShop.Modules.Promotion.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -123,6 +121,12 @@ namespace ModuShop.Modules.Promotion.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UsageCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UsageLimit")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

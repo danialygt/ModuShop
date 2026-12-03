@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using ModuShop.Modules.Customer.Application.Commands.AddCustomerAddress;
 using ModuShop.Modules.Customer.Application.Commands.CreateCustomer;
 using ModuShop.Modules.Customer.Application.Queries.GetCustomer;
 
@@ -21,6 +22,20 @@ public static class CustomerEndpoints
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 
+        group.MapPost("/{id:guid}/addresses", async (Guid id, AddAddressRequest body, ISender sender) =>
+        {
+            var result = await sender.Send(new AddCustomerAddressCommand(
+                id,
+                body.Title,
+                body.Line1,
+                body.City,
+                body.PostalCode,
+                body.MakeDefault));
+            return result.IsSuccess
+                ? Results.Created($"/api/customer/{id}/addresses/{result.Value}", new { id = result.Value })
+                : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
+        });
+
         group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>
         {
             var result = await sender.Send(new GetCustomerQuery(id));
@@ -31,4 +46,11 @@ public static class CustomerEndpoints
 
         return app;
     }
+
+    public sealed record AddAddressRequest(
+        string Title,
+        string Line1,
+        string City,
+        string PostalCode,
+        bool MakeDefault = false);
 }

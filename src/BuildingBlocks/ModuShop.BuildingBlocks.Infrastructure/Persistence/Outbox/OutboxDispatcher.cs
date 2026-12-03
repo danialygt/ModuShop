@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ModuShop.BuildingBlocks.Contracts.IntegrationEvents;
+using ModuShop.BuildingBlocks.Infrastructure.Persistence.Inbox;
 
 namespace ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 
@@ -58,7 +59,21 @@ public sealed class OutboxDispatcher
             {
                 var handlers = _handlers.Where(h => h.EventType == message.Type).ToList();
                 foreach (var handler in handlers)
+                {
+                    var consumer = handler.GetType().FullName ?? handler.GetType().Name;
+                    var acquired = await InboxGuard.TryAcquireAsync(moduleDb, message.Id, consumer, cancellationToken);
+                    if (!acquired)
+                    {
+                        _logger.LogDebug(
+                            "Skipping duplicate delivery of {EventId} for consumer {Consumer}",
+                            message.Id,
+                            consumer);
+                        continue;
+                    }
+
                     await handler.HandleAsync(message.Content, cancellationToken);
+                    await InboxGuard.MarkProcessedAsync(moduleDb, message.Id, consumer, cancellationToken);
+                }
 
                 message.ProcessedOnUtc = DateTime.UtcNow;
                 message.Error = null;

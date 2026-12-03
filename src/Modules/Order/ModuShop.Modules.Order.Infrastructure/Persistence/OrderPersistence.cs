@@ -20,6 +20,22 @@ public sealed class OrderRepository : IOrderRepository
             .ThenInclude(g => g.Items)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<OrderAggregate>> ListByCustomerAsync(Guid customerId, CancellationToken cancellationToken = default)
+        => await _db.Orders
+            .Include(x => x.SellerGroups)
+            .ThenInclude(g => g.Items)
+            .Where(x => x.CustomerId == customerId)
+            .OrderByDescending(x => x.PlacedAtUtc)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<OrderAggregate>> ListBySellerAsync(Guid sellerId, CancellationToken cancellationToken = default)
+        => await _db.Orders
+            .Include(x => x.SellerGroups)
+            .ThenInclude(g => g.Items)
+            .Where(x => x.SellerGroups.Any(g => g.SellerId == sellerId))
+            .OrderByDescending(x => x.PlacedAtUtc)
+            .ToListAsync(cancellationToken);
+
     public async Task AddAsync(OrderAggregate order, CancellationToken cancellationToken = default)
         => await _db.Orders.AddAsync(order, cancellationToken);
 }
@@ -50,25 +66,46 @@ public sealed class OrderReadStore : IOrderReadStore
             .ThenInclude(g => g.Items)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-        if (order is null)
-            return null;
-
-        return new OrderDetailsDto(
-            order.Id,
-            order.CustomerId,
-            order.Status.ToString(),
-            order.TotalAmount.Amount,
-            order.TotalAmount.Currency,
-            order.PlacedAtUtc,
-            order.Items.Select(i => new OrderItemDetailsDto(
-                i.ProductId,
-                i.SellerId,
-                i.ProductName,
-                i.Quantity,
-                i.UnitPrice.Amount,
-                i.UnitPrice.Currency)).ToList(),
-            order.SellerGroups.Select(g => new SellerGroupDto(g.SellerId, g.Subtotal.Amount, g.Subtotal.Currency)).ToList());
+        return order is null ? null : Map(order);
     }
+
+    public async Task<IReadOnlyList<OrderDetailsDto>> ListByCustomerAsync(Guid customerId, CancellationToken cancellationToken = default)
+    {
+        var orders = await _db.Orders.AsNoTracking()
+            .Include(x => x.SellerGroups)
+            .ThenInclude(g => g.Items)
+            .Where(x => x.CustomerId == customerId)
+            .OrderByDescending(x => x.PlacedAtUtc)
+            .ToListAsync(cancellationToken);
+        return orders.Select(Map).ToList();
+    }
+
+    public async Task<IReadOnlyList<OrderDetailsDto>> ListBySellerAsync(Guid sellerId, CancellationToken cancellationToken = default)
+    {
+        var orders = await _db.Orders.AsNoTracking()
+            .Include(x => x.SellerGroups)
+            .ThenInclude(g => g.Items)
+            .Where(x => x.SellerGroups.Any(g => g.SellerId == sellerId))
+            .OrderByDescending(x => x.PlacedAtUtc)
+            .ToListAsync(cancellationToken);
+        return orders.Select(Map).ToList();
+    }
+
+    private static OrderDetailsDto Map(OrderAggregate order) => new(
+        order.Id,
+        order.CustomerId,
+        order.Status.ToString(),
+        order.TotalAmount.Amount,
+        order.TotalAmount.Currency,
+        order.PlacedAtUtc,
+        order.Items.Select(i => new OrderItemDetailsDto(
+            i.ProductId,
+            i.SellerId,
+            i.ProductName,
+            i.Quantity,
+            i.UnitPrice.Amount,
+            i.UnitPrice.Currency)).ToList(),
+        order.SellerGroups.Select(g => new SellerGroupDto(g.SellerId, g.Subtotal.Amount, g.Subtotal.Currency)).ToList());
 }
 
 public sealed class CheckoutSagaRepository : ICheckoutSagaRepository

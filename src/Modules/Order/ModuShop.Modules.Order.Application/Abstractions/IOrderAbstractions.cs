@@ -8,6 +8,8 @@ namespace ModuShop.Modules.Order.Application.Abstractions;
 public interface IOrderRepository
 {
     Task<CustomerOrder?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<CustomerOrder>> ListByCustomerAsync(Guid customerId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<CustomerOrder>> ListBySellerAsync(Guid sellerId, CancellationToken cancellationToken = default);
     Task AddAsync(CustomerOrder order, CancellationToken cancellationToken = default);
 }
 
@@ -27,4 +29,6 @@ public interface IOrderUnitOfWork
 public interface IOrderReadStore
 {
     Task<OrderDetailsDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<OrderDetailsDto>> ListByCustomerAsync(Guid customerId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<OrderDetailsDto>> ListBySellerAsync(Guid sellerId, CancellationToken cancellationToken = default);
 }

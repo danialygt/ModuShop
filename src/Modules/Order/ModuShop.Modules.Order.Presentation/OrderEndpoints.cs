@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.Modules.Order.Application.Commands.CancelOrder;
 using ModuShop.Modules.Order.Application.Commands.ConfirmOrder;
 using ModuShop.Modules.Order.Application.Commands.PlaceOrder;
@@ -33,6 +35,44 @@ public static class OrderEndpoints
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 
+        group.MapGet("/customer/{customerId:guid}", async (
+            Guid customerId,
+            ClaimsPrincipal user,
+            IOrderModuleApi orders) =>
+        {
+            if (!CanAccessCustomer(user, customerId))
+                return Results.Forbid();
+
+            var list = await orders.ListByCustomerAsync(customerId);
+            return Results.Ok(list.Select(o => new
+            {
+                id = o.OrderId,
+                status = o.Status,
+                totalAmount = o.TotalAmount,
+                currency = o.Currency,
+                customerId = o.CustomerId
+            }));
+        }).RequireAuthorization();
+
+        group.MapGet("/seller/{sellerId:guid}", async (
+            Guid sellerId,
+            ClaimsPrincipal user,
+            IOrderModuleApi orders) =>
+        {
+            if (!CanAccessSeller(user, sellerId))
+                return Results.Forbid();
+
+            var list = await orders.ListBySellerAsync(sellerId);
+            return Results.Ok(list.Select(o => new
+            {
+                id = o.OrderId,
+                status = o.Status,
+                totalAmount = o.TotalAmount,
+                currency = o.Currency,
+                customerId = o.CustomerId
+            }));
+        }).RequireAuthorization();
+
         group.MapPost("/place", async (PlaceOrderCommand command, ISender sender) =>
         {
             var result = await sender.Send(command);
@@ -53,13 +93,17 @@ public static class OrderEndpoints
             return result.IsSuccess ? Results.NoContent() : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 
-        group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>
+        group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal user, IOrderModuleApi orders) =>
         {
-            var result = await sender.Send(new GetOrderQuery(id));
-            return result.IsSuccess
-                ? Results.Ok(result.Value)
-                : Results.NotFound(new { error = result.ErrorCode, message = result.ErrorMessage });
-        });
+            var order = await orders.GetOrderAsync(id);
+            if (order is null)
+                return Results.NotFound(new { error = "order.not_found", message = "Order not found." });
+
+            if (!CanAccessCustomer(user, order.CustomerId) && !IsAdminOrSupport(user))
+                return Results.Forbid();
+
+            return Results.Ok(order);
+        }).RequireAuthorization();
 
         return app;
     }
@@ -72,4 +116,25 @@ public static class OrderEndpoints
         string? ShippingAddress = null);
 
     private sealed record CancelOrderRequest(string? Reason);
+
+    private static bool IsAdminOrSupport(ClaimsPrincipal user)
+        => user.IsInRole("Admin") || user.IsInRole("Support");
+
+    private static bool CanAccessCustomer(ClaimsPrincipal user, Guid customerId)
+    {
+        if (IsAdminOrSupport(user))
+            return true;
+        var id = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(id, out var userId) && userId == customerId;
+    }
+
+    private static bool CanAccessSeller(ClaimsPrincipal user, Guid sellerId)
+    {
+        if (user.IsInRole("Admin"))
+            return true;
+        // Seller ownership is validated against store owner id in richer flows;
+        // for educational isolation, sellers may only query their own sellerId claim/user id.
+        var id = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        return user.IsInRole("Seller") && Guid.TryParse(id, out var userId) && userId == sellerId;
+    }
 }

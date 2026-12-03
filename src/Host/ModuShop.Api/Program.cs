@@ -1,3 +1,5 @@
+using System.Threading.RateLimiting;
+using ModuShop.Api.Middleware;
 using ModuShop.Bootstrapper;
 using ModuShop.Modules.Identity.Infrastructure.Auth;
 using Scalar.AspNetCore;
@@ -30,6 +32,21 @@ try
                 .AllowCredentials());
     });
 
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 120,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+    });
+
+    builder.Services.AddProblemDetails();
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 
@@ -39,11 +56,13 @@ try
     await IdentitySeeder.SeedAsync(app.Services);
     await app.SeedDemoCatalogAsync();
 
+    app.UseMiddleware<ExceptionHandlingMiddleware>();
     app.UseSerilogRequestLogging();
     app.UseSwagger();
     app.MapScalarApiReference(options => options.WithTitle("ModuShop API"));
 
     app.UseCors("frontend");
+    app.UseRateLimiter();
     app.UseAuthentication();
     app.UseAuthorization();
     app.UseModuShopJobs();

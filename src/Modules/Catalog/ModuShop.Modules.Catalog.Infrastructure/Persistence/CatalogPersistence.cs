@@ -4,6 +4,7 @@ using ModuShop.BuildingBlocks.Contracts.IntegrationEvents;
 using ModuShop.Modules.Catalog.Application.Abstractions;
 using ModuShop.Modules.Catalog.Application.Queries.GetProduct;
 using ModuShop.Modules.Catalog.Domain.Entities;
+using ModuShop.Modules.Catalog.Domain.Enums;
 
 namespace ModuShop.Modules.Catalog.Infrastructure.Persistence;
 
@@ -65,16 +66,37 @@ public sealed class CatalogReadStore : ICatalogReadStore
         if (product is null)
             return null;
 
-        return new ProductDto(
-            product.Id,
-            product.Name,
-            product.Description,
-            product.SellerId,
-            product.CategoryId,
-            product.Status.ToString(),
-            product.CreatedAtUtc,
-            product.PublishedAtUtc,
-            product.Variants.Select(v => new ProductVariantDto(v.Id, v.Sku, v.Name, v.IsActive)).ToList(),
-            product.Images.Select(i => new ProductImageDto(i.Id, i.Url, i.AltText, i.SortOrder, i.IsPrimary)).ToList());
+        return Map(product);
     }
+
+    public async Task<IReadOnlyList<ProductDto>> SearchProductsAsync(string? search, CancellationToken cancellationToken = default)
+    {
+        var query = _db.Products.AsNoTracking()
+            .Include(x => x.Variants)
+            .Include(x => x.Images)
+            .Where(x => x.Status == ProductStatus.Published);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(x =>
+                x.Name.ToLower().Contains(term) ||
+                (x.Description != null && x.Description.ToLower().Contains(term)));
+        }
+
+        var products = await query.OrderBy(x => x.Name).Take(50).ToListAsync(cancellationToken);
+        return products.Select(Map).ToList();
+    }
+
+    private static ProductDto Map(Product product) => new(
+        product.Id,
+        product.Name,
+        product.Description,
+        product.SellerId,
+        product.CategoryId,
+        product.Status.ToString(),
+        product.CreatedAtUtc,
+        product.PublishedAtUtc,
+        product.Variants.Select(v => new ProductVariantDto(v.Id, v.Sku, v.Name, v.IsActive)).ToList(),
+        product.Images.Select(i => new ProductImageDto(i.Id, i.Url, i.AltText, i.SortOrder, i.IsPrimary)).ToList());
 }

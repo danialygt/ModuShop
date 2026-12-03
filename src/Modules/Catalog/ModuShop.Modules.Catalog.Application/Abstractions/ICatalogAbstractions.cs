@@ -25,4 +25,5 @@ public interface ICatalogUnitOfWork
 public interface ICatalogReadStore
 {
     Task<ProductDto?> GetProductByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProductDto>> SearchProductsAsync(string? search, CancellationToken cancellationToken = default);
 }

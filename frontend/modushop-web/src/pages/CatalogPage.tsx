@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+import type { FormEvent } from 'react';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { catalogApi } from '../api/endpoints';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
@@ -34,42 +36,87 @@ const DEMO_PRODUCTS: Product[] = [
   },
 ];
 
+function filterDemo(products: Product[], search: string): Product[] {
+  const q = search.trim().toLowerCase();
+  if (!q) return products;
+  return products.filter(
+    (p) =>
+      p.name.toLowerCase().includes(q) ||
+      (p.description?.toLowerCase().includes(q) ?? false),
+  );
+}
+
 export function CatalogPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryTerm = searchParams.get('q') ?? '';
+  const [draft, setDraft] = useState(queryTerm);
+
+  useEffect(() => {
+    setDraft(queryTerm);
+  }, [queryTerm]);
+
   const query = useQuery({
-    queryKey: ['catalog'],
+    queryKey: ['catalog', queryTerm],
     queryFn: async () => {
       try {
-        return await catalogApi.list();
+        return await catalogApi.list(queryTerm || undefined);
       } catch {
-        return DEMO_PRODUCTS;
+        return filterDemo(DEMO_PRODUCTS, queryTerm);
       }
     },
   });
+
+  function onSearch(e: FormEvent) {
+    e.preventDefault();
+    const next = draft.trim();
+    if (next) setSearchParams({ q: next });
+    else setSearchParams({});
+  }
 
   if (query.isLoading) return <LoadingState />;
   if (query.isError) return <ErrorState message="Failed to load catalog." />;
 
   const products = query.data ?? [];
-  if (products.length === 0) return <EmptyState message="No products published yet." />;
+  const emptyMessage = queryTerm
+    ? `No products match “${queryTerm}”.`
+    : 'No products published yet.';
 
   return (
     <section>
       <div className="section-head">
         <h1>Catalog / کاتالوگ</h1>
         <p className="muted">Browse published products from sellers.</p>
+        <form className="form" onSubmit={onSearch} style={{ maxWidth: '28rem', marginTop: '1rem' }}>
+          <label>
+            Search / جستجو
+            <input
+              type="search"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Headphones, keyboard…"
+            />
+          </label>
+          <button type="submit" className="btn">
+            Search
+          </button>
+        </form>
       </div>
-      <div className="product-grid">
-        {products.map((product) => (
-          <Link key={product.id} to={`/products/${product.id}`} className="product-tile">
-            <div className="product-media" />
-            <h2>{product.name}</h2>
-            <p className="muted">{product.description}</p>
-            <strong>
-              {product.price.toLocaleString()} {product.currency}
-            </strong>
-          </Link>
-        ))}
-      </div>
+      {products.length === 0 ? (
+        <EmptyState message={emptyMessage} />
+      ) : (
+        <div className="product-grid">
+          {products.map((product) => (
+            <Link key={product.id} to={`/products/${product.id}`} className="product-tile">
+              <div className="product-media" />
+              <h2>{product.name}</h2>
+              <p className="muted">{product.description}</p>
+              <strong>
+                {product.price.toLocaleString()} {product.currency}
+              </strong>
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

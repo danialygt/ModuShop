@@ -8,7 +8,10 @@ Educational **modular monolith** multi-vendor e-commerce reference on .NET 8 wit
 # Infrastructure
 cd infra/docker && docker compose up -d sqlserver redis minio
 
-# API (http://localhost:5088)
+# Optional: apply EF migrations for every module schema
+./infra/scripts/migrate-all.sh
+
+# API (http://localhost:5088) — Development auto-migrates via DatabaseInitializer
 dotnet run --project src/Host/ModuShop.Api --urls http://localhost:5088
 
 # Web UI
@@ -16,6 +19,8 @@ cd frontend/modushop-web && npm install && npm run dev
 ```
 
 Copy `.env.example` for local configuration. Never commit real secrets.
+
+Docs: `docs/architecture/migrations.fa.md`, `docs/modules/README.fa.md`, `docs/diagrams/checkout-outbox.mmd`.
 
 ### Demo users (Development seed)
 

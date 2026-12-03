@@ -26,11 +26,9 @@ namespace ModuShop.Modules.Shipping.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ModuShop.BuildingBlocks.Infrastructure.Persistence.Inbox.InboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Consumer")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -40,10 +38,7 @@ namespace ModuShop.Modules.Shipping.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("ReceivedOnUtc")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("Id", "Consumer")
-                        .IsUnique();
+                    b.HasKey("Id", "Consumer");
 
                     b.ToTable("InboxMessages", "shipping");
                 });

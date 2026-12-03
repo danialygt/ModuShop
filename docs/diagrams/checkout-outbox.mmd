@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant UI as React Frontend
+  participant API as ModuShop.Api Host
+  participant Order as Order Module
+  participant Pay as Payment Module
+  participant Outbox as OutboxDispatcher
+  participant Ship as Shipping/Accounting/Notification
+
+  UI->>API: POST /api/orders/checkout
+  API->>Order: CheckoutProcessManager
+  Order->>Pay: Initiate payment
+  Pay-->>Order: PaymentId
+  Pay->>Pay: Save PaymentSucceeded outbox (same TX)
+  UI->>API: Simulate payment callback
+  API->>Pay: HandlePaymentCallback (idempotent)
+  Outbox->>Pay: Read OutboxMessages
+  Outbox->>Ship: Handlers + InboxGuard per consumer

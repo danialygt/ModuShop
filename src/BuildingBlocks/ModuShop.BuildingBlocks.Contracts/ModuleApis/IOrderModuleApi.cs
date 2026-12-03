@@ -6,6 +6,9 @@ namespace ModuShop.BuildingBlocks.Contracts.ModuleApis;
 public interface IOrderModuleApi : IModuleApi
 {
     Task<OrderDto?> GetOrderAsync(Guid orderId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<OrderDto>> ListByCustomerAsync(Guid customerId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<OrderDto>> ListBySellerAsync(Guid sellerId, CancellationToken cancellationToken = default);
+    Task<bool> CustomerPurchasedProductAsync(Guid customerId, Guid productId, CancellationToken cancellationToken = default);
     Task<Result> MarkPaidAsync(Guid orderId, CancellationToken cancellationToken = default);
     Task<Result> ConfirmAsync(Guid orderId, CancellationToken cancellationToken = default);
     Task<Result> CancelAsync(Guid orderId, string reason, CancellationToken cancellationToken = default);

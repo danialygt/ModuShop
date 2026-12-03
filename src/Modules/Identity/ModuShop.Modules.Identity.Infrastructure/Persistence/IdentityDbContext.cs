@@ -58,9 +58,8 @@ public sealed class IdentityDbContext : IdentityDbContext<ApplicationUser, Ident
         builder.Entity<InboxMessage>(b =>
         {
             b.ToTable("InboxMessages");
-            b.HasKey(x => x.Id);
+            b.HasKey(x => new { x.Id, x.Consumer });
             b.Property(x => x.Consumer).HasMaxLength(200).IsRequired();
-            b.HasIndex(x => new { x.Id, x.Consumer }).IsUnique();
         });
     }
 }

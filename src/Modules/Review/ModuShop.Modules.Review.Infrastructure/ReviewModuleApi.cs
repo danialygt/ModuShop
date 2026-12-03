@@ -9,8 +9,13 @@ namespace ModuShop.Modules.Review.Infrastructure;
 public sealed class ReviewModuleApi : IReviewModuleApi
 {
     private readonly ReviewDbContext _db;
+    private readonly IOrderModuleApi _orders;
 
-    public ReviewModuleApi(ReviewDbContext db) => _db = db;
+    public ReviewModuleApi(ReviewDbContext db, IOrderModuleApi orders)
+    {
+        _db = db;
+        _orders = orders;
+    }
 
     public async Task<Result<Guid>> SubmitAsync(
         Guid productId,
@@ -21,6 +26,10 @@ public sealed class ReviewModuleApi : IReviewModuleApi
         Guid? orderId = null,
         CancellationToken cancellationToken = default)
     {
+        var purchased = await _orders.CustomerPurchasedProductAsync(customerId, productId, cancellationToken);
+        if (!purchased)
+            return Result.Failure<Guid>("review.not_verified_purchase", "Customer must purchase the product before reviewing.");
+
         try
         {
             var review = ProductReview.Submit(productId, customerId, rating, title, body, orderId);

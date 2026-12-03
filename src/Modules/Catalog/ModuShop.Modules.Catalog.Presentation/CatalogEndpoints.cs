@@ -8,6 +8,7 @@ using ModuShop.Modules.Catalog.Application.Commands.CreateCategory;
 using ModuShop.Modules.Catalog.Application.Commands.CreateProduct;
 using ModuShop.Modules.Catalog.Application.Commands.PublishProduct;
 using ModuShop.Modules.Catalog.Application.Queries.GetProduct;
+using ModuShop.Modules.Catalog.Application.Queries.SearchProducts;
 
 namespace ModuShop.Modules.Catalog.Presentation;
 
@@ -22,6 +23,14 @@ public static class CatalogEndpoints
             var result = await sender.Send(command);
             return result.IsSuccess
                 ? Results.Created($"/api/catalog/products/{result.Value}", new { id = result.Value })
+                : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
+        });
+
+        group.MapGet("/products", async (string? search, ISender sender) =>
+        {
+            var result = await sender.Send(new SearchProductsQuery(search));
+            return result.IsSuccess
+                ? Results.Ok(result.Value)
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 

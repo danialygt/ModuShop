@@ -48,3 +48,34 @@ export type PaymentSession = {
   currency: string;
   redirectUrl?: string;
 };
+
+export type OrderItemDetails = {
+  productId: string;
+  sellerId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  currency: string;
+};
+
+export type OrderDetails = Order & {
+  customerId: string;
+  items?: OrderItemDetails[];
+  placedAtUtc?: string;
+};
+
+export type CustomerProfile = {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  createdAtUtc: string;
+};
+
+export type ReturnRequestLine = {
+  productId: string;
+  quantity: number;
+  unitPrice: number;
+  currency: string;
+};

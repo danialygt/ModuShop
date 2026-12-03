@@ -1,5 +1,14 @@
 import { apiFetch } from './client';
-import type { Cart, Order, PaymentSession, Product, User } from './types';
+import type {
+  Cart,
+  CustomerProfile,
+  Order,
+  OrderDetails,
+  PaymentSession,
+  Product,
+  ReturnRequestLine,
+  User,
+} from './types';
 
 export const authApi = {
   login: (email: string, password: string) =>
@@ -18,7 +27,11 @@ export const authApi = {
 };
 
 export const catalogApi = {
-  list: () => apiFetch<Product[]>('/api/catalog/products'),
+  list: (search?: string) => {
+    const q = search?.trim();
+    const qs = q ? `?search=${encodeURIComponent(q)}` : '';
+    return apiFetch<Product[]>(`/api/catalog/products${qs}`);
+  },
   get: (id: string) => apiFetch<Product>(`/api/catalog/products/${id}`),
 };
 
@@ -59,6 +72,25 @@ export const orderApi = {
       body: JSON.stringify(payload),
     }),
   get: (id: string) => apiFetch<Order>(`/api/orders/${id}`),
+  listByCustomer: (customerId: string) =>
+    apiFetch<OrderDetails[]>(`/api/orders/customer/${encodeURIComponent(customerId)}`),
+};
+
+export const returnApi = {
+  request: (payload: {
+    orderId: string;
+    customerId: string;
+    reason: string;
+    lines: ReturnRequestLine[];
+  }) =>
+    apiFetch<{ id: string }>('/api/return/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+};
+
+export const customerApi = {
+  get: (id: string) => apiFetch<CustomerProfile>(`/api/customer/${encodeURIComponent(id)}`),
 };
 
 export const paymentApi = {
