@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Seller.Application.Abstractions;
@@ -24,6 +25,7 @@ public static class SellerModuleDependencyInjection
         services.AddScoped<ISellerRepository, SellerRepository>();
         services.AddScoped<ISellerUnitOfWork, SellerUnitOfWork>();
         services.AddScoped<ISellerReadStore, SellerReadStore>();
+        services.AddScoped<ISellerModuleApi, SellerModuleApi>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<SellerDbContext>()));

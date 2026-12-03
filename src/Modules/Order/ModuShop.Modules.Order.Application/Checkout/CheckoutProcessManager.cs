@@ -188,6 +188,13 @@ public sealed class CheckoutProcessManager : ICheckoutProcessManager
                 return commit;
         }
 
+        if (!string.IsNullOrWhiteSpace(order.DiscountCode))
+        {
+            var redeem = await _promotions.RedeemAsync(order.DiscountCode, order.Id, cancellationToken);
+            if (redeem.IsFailure)
+                return redeem;
+        }
+
         saga.MarkCompleted();
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success();

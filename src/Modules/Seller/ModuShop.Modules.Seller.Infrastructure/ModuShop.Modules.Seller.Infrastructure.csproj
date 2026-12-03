@@ -6,6 +6,7 @@
     <ProjectReference Include="..\..\..\BuildingBlocks\ModuShop.BuildingBlocks.Infrastructure\ModuShop.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\ModuShop.BuildingBlocks.Application\ModuShop.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\ModuShop.BuildingBlocks.Domain\ModuShop.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\ModuShop.BuildingBlocks.Contracts\ModuShop.BuildingBlocks.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

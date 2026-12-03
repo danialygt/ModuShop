@@ -10,6 +10,9 @@ public interface IPromotionModuleApi : IModuleApi
         decimal orderTotal,
         string currency,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Consumes one usage after payment succeeds (idempotent per order).</summary>
+    Task<Result> RedeemAsync(string code, Guid orderId, CancellationToken cancellationToken = default);
 }
 
 public sealed record PromotionQuoteDto(

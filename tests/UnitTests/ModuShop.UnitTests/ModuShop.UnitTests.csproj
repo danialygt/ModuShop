@@ -9,8 +9,11 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Moq" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Modules\Order\ModuShop.Modules.Order.Presentation\ModuShop.Modules.Order.Presentation.csproj" />
+
     <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Domain\ModuShop.BuildingBlocks.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Inventory\ModuShop.Modules.Inventory.Domain\ModuShop.Modules.Inventory.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Modules\Order\ModuShop.Modules.Order.Domain\ModuShop.Modules.Order.Domain.csproj" />

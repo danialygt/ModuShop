@@ -85,4 +85,30 @@ public sealed class PaymentModuleApi : IPaymentModuleApi
             return Result.Failure(ex.Code, ex.Message);
         }
     }
+
+    public async Task<Result<Guid>> InitiateRefundAsync(
+        Guid orderId,
+        decimal amount,
+        string currency,
+        string idempotencyKey,
+        CancellationToken cancellationToken = default)
+    {
+        var existing = await _repository.GetByIdempotencyKeyAsync(idempotencyKey, cancellationToken);
+        if (existing is not null)
+            return Result.Success(existing.Id);
+
+        try
+        {
+            // Simulated gateway refund payout (Succeeded = money returned to customer).
+            var refund = PaymentTransaction.Initiate(orderId, Money.Of(amount, currency), idempotencyKey);
+            refund.ApplyCallback(true, $"sim-refund-{Guid.NewGuid():N}");
+            await _repository.AddAsync(refund, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return Result.Success(refund.Id);
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure<Guid>(ex.Code, ex.Message);
+        }
+    }
 }

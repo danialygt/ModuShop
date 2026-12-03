@@ -39,8 +39,7 @@ public sealed class InitiateRefundCommandHandler : ICommandHandler<InitiateRefun
         if (entity is null)
             return Result.Failure<Guid>("return.not_found", "Return not found.");
 
-        // Refund is modeled as a payment initiation with negative semantics via idempotency key.
-        var payment = await _payments.InitiateAsync(
+        var payment = await _payments.InitiateRefundAsync(
             entity.OrderId,
             entity.RefundAmount.Amount,
             entity.RefundAmount.Currency,

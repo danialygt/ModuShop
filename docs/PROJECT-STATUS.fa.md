@@ -1,41 +1,38 @@
 # وضعیت پروژه ModuShop
 
-آخرین به‌روزرسانی: تکمیل شکاف‌های Master Prompt (Inbox، Order list، Search، RateLimit، تست‌های Saga/Return، Document upload، Migrations).
+آخرین به‌روزرسانی: Redeem پروموشن، Refund accounting، Seller ownership API، Redis cache اختیاری، تست‌های Authorization.
 
 ## خلاصه صادقانه
 
-ModuShop یک Modular Monolith آموزشی قابل بیلد است. vertical slice خرید و اکثر ماژول‌ها پیاده شده‌اند. محیط فعلی Cloud فاقد Docker است؛ بنابراین تست concurrency SQL و E2E واقعی HTTP روی SQL Server در این ماشین اجرا نمی‌شود، ولی کد/Testcontainers آماده است.
+Modular Monolith آموزشی قابل بیلد. checkout/payment/outbox/inbox و isolation فروشنده/مشتری در کد پوشش داده شده‌اند. محیط فعلی بدون Docker است؛ concurrency SQL و E2E HTTP واقعی هنوز اینجا اجرا نمی‌شود.
 
 ## چک‌لیست Definition of Done
 
 - [x] Solution builds successfully
 - [x] Every module owns DbContext + schema + migrations
-- [x] Cross-module dependency rules tested (ArchitectureTests)
-- [x] Checkout workflow coded (CheckoutProcessManager)
-- [x] Payment simulation coded
-- [x] Idempotency tested (unit + accounting integration)
-- [x] Outbox processing tested (SQLite integration)
-- [x] Inbox deduplication tested (SQLite integration)
-- [x] Saga compensation / partial return tested (unit)
-- [x] Accounting invariants tested
-- [x] Authorization isolation helpers on order list endpoints
-- [x] Persian architecture docs + ADRs + challenges (۲۰ مورد)
+- [x] Cross-module dependency rules tested
+- [x] Checkout + payment simulation
+- [x] Idempotency / Outbox / Inbox tested (SQLite)
+- [x] Saga compensation + partial return tested
+- [x] Accounting payment + refund posting
+- [x] Authorization isolation tested (customer/seller)
+- [x] Promotion quote + redeem after payment
+- [x] Catalog search + optional Redis/memory cache
+- [x] Persian docs + ADRs + challenges
 - [x] Docker Compose / Dockerfile / .env.example
-- [ ] API/Frontend start against live SQL in this environment (نیاز به Docker/SQL)
-- [ ] Inventory concurrency Testcontainers run (نیاز به Docker)
-- [ ] Full HTTP E2E of ۷ سناریو روی SQL واقعی
+- [ ] Live SQL/API/Frontend در این محیط (نیاز Docker)
+- [ ] InventoryConcurrency Testcontainers run
+- [ ] Full HTTP E2E روی SQL واقعی
 
-## تست‌ها (آخرین اجرا)
+## تست‌ها
 
-- UnitTests: ۵۳ پاس
+- UnitTests: ۵۶ پاس (شامل OrderAuthorization)
 - ArchitectureTests: ۸ پاس
-- IntegrationTests (بدون Docker): ۴ پاس (Outbox/Inbox/Accounting)
-- InventoryConcurrencyTests: DockerFact (بدون Docker skip)
-- EndToEndTests: کاتالوگ سناریوها + stub
+- IntegrationTests بدون Docker: ۴ پاس
+- InventoryConcurrency: DockerFact
 
 ## محدودیت‌ها
 
-1. بدون Docker در این محیط، SQL واقعی بالا نمی‌آید.
-2. فرانت هنوز برای برخی مسیرها fallback دمو دارد اگر API در دسترس نباشد.
-3. Reporting فقط projection روزانه فروش از payment.succeeded است.
-4. Seller order isolation آموزشی روی claim/userId است؛ نگاشت SellerStore.Id ↔ OwnerUserId در لایه غنی‌تر قابل گسترش است.
+1. بدون Docker در این محیط.
+2. `Redis:Enabled=false` پیش‌فرض؛ Memory cache همیشه فعال است.
+3. Document با Local storage؛ MinIO با `DocumentStorage:Provider=Minio`.

@@ -8,7 +8,6 @@ using ModuShop.Modules.Order.Application.Commands.CancelOrder;
 using ModuShop.Modules.Order.Application.Commands.ConfirmOrder;
 using ModuShop.Modules.Order.Application.Commands.PlaceOrder;
 using ModuShop.Modules.Order.Application.Commands.StartCheckout;
-using ModuShop.Modules.Order.Application.Queries.GetOrder;
 
 namespace ModuShop.Modules.Order.Presentation;
 
@@ -40,7 +39,7 @@ public static class OrderEndpoints
             ClaimsPrincipal user,
             IOrderModuleApi orders) =>
         {
-            if (!CanAccessCustomer(user, customerId))
+            if (!OrderAuthorization.CanAccessCustomer(user, customerId))
                 return Results.Forbid();
 
             var list = await orders.ListByCustomerAsync(customerId);
@@ -57,9 +56,10 @@ public static class OrderEndpoints
         group.MapGet("/seller/{sellerId:guid}", async (
             Guid sellerId,
             ClaimsPrincipal user,
-            IOrderModuleApi orders) =>
+            IOrderModuleApi orders,
+            ISellerModuleApi sellers) =>
         {
-            if (!CanAccessSeller(user, sellerId))
+            if (!await OrderAuthorization.CanAccessSellerAsync(user, sellerId, sellers))
                 return Results.Forbid();
 
             var list = await orders.ListBySellerAsync(sellerId);
@@ -99,7 +99,7 @@ public static class OrderEndpoints
             if (order is null)
                 return Results.NotFound(new { error = "order.not_found", message = "Order not found." });
 
-            if (!CanAccessCustomer(user, order.CustomerId) && !IsAdminOrSupport(user))
+            if (!OrderAuthorization.CanAccessCustomer(user, order.CustomerId) && !OrderAuthorization.IsAdminOrSupport(user))
                 return Results.Forbid();
 
             return Results.Ok(order);
@@ -116,11 +116,15 @@ public static class OrderEndpoints
         string? ShippingAddress = null);
 
     private sealed record CancelOrderRequest(string? Reason);
+}
 
-    private static bool IsAdminOrSupport(ClaimsPrincipal user)
+/// <summary>Shared authorization helpers for order ownership isolation (educational ABAC/RBAC mix).</summary>
+public static class OrderAuthorization
+{
+    public static bool IsAdminOrSupport(ClaimsPrincipal user)
         => user.IsInRole("Admin") || user.IsInRole("Support");
 
-    private static bool CanAccessCustomer(ClaimsPrincipal user, Guid customerId)
+    public static bool CanAccessCustomer(ClaimsPrincipal user, Guid customerId)
     {
         if (IsAdminOrSupport(user))
             return true;
@@ -128,13 +132,19 @@ public static class OrderEndpoints
         return Guid.TryParse(id, out var userId) && userId == customerId;
     }
 
-    private static bool CanAccessSeller(ClaimsPrincipal user, Guid sellerId)
+    public static async Task<bool> CanAccessSellerAsync(
+        ClaimsPrincipal user,
+        Guid sellerId,
+        ISellerModuleApi sellers,
+        CancellationToken cancellationToken = default)
     {
         if (user.IsInRole("Admin"))
             return true;
-        // Seller ownership is validated against store owner id in richer flows;
-        // for educational isolation, sellers may only query their own sellerId claim/user id.
+
         var id = user.FindFirstValue(ClaimTypes.NameIdentifier);
-        return user.IsInRole("Seller") && Guid.TryParse(id, out var userId) && userId == sellerId;
+        if (!Guid.TryParse(id, out var userId) || !user.IsInRole("Seller"))
+            return false;
+
+        return await sellers.IsOwnedByUserAsync(sellerId, userId, cancellationToken);
     }
 }

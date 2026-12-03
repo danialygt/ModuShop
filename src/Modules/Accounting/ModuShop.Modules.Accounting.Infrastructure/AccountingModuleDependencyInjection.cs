@@ -22,8 +22,8 @@ public static class AccountingModuleDependencyInjection
             }));
 
         services.AddScoped<IAccountingModuleApi, AccountingModuleApi>();
-
-                services.AddScoped<IIntegrationEventHandler, PaymentSucceededAccountingHandler>();
+        services.AddScoped<IIntegrationEventHandler, PaymentSucceededAccountingHandler>();
+        services.AddScoped<IIntegrationEventHandler, ReturnApprovedAccountingHandler>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<AccountingDbContext>()));

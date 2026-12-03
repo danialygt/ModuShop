@@ -6,6 +6,7 @@ namespace ModuShop.Modules.Seller.Application.Abstractions;
 public interface ISellerRepository
 {
     Task<SellerStore?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<SellerStore?> GetByOwnerUserIdAsync(Guid ownerUserId, CancellationToken cancellationToken = default);
     Task AddAsync(SellerStore aggregate, CancellationToken cancellationToken = default);
 }
 

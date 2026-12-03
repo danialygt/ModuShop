@@ -14,6 +14,9 @@ public sealed class SellerRepository : ISellerRepository
     public Task<SellerStore?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         => _db.Sellers.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
+    public Task<SellerStore?> GetByOwnerUserIdAsync(Guid ownerUserId, CancellationToken cancellationToken = default)
+        => _db.Sellers.FirstOrDefaultAsync(x => x.OwnerUserId == ownerUserId, cancellationToken);
+
     public async Task AddAsync(SellerStore aggregate, CancellationToken cancellationToken = default)
         => await _db.Sellers.AddAsync(aggregate, cancellationToken);
 }

@@ -12,4 +12,12 @@ public interface IAccountingModuleApi : IModuleApi
         string currency,
         string idempotencyKey,
         CancellationToken cancellationToken = default);
+
+    Task<Result<Guid>> PostRefundAsync(
+        Guid returnId,
+        Guid orderId,
+        decimal amount,
+        string currency,
+        string idempotencyKey,
+        CancellationToken cancellationToken = default);
 }

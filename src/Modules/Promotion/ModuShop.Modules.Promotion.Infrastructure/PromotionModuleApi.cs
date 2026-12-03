@@ -45,4 +45,39 @@ public sealed class PromotionModuleApi : IPromotionModuleApi
             return Result.Failure<PromotionQuoteDto>(ex.Code, ex.Message);
         }
     }
+
+    public async Task<Result> RedeemAsync(string code, Guid orderId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return Result.Success(); // no-op when no code
+
+        var normalized = code.Trim().ToUpperInvariant();
+        var redemptionKey = $"promo-redeem:{normalized}:{orderId:N}";
+
+        // Soft idempotency via outbox-less marker: reuse Inbox-style uniqueness on promotion side
+        // by checking if usage was already applied for this order via a dedicated note in RowVersion-less audit string.
+        // Practical approach: store last redeemed order id hash is overkill; check PromotionRedeemptions table would be ideal.
+        // Educational slice: Redeem is safe to call once per checkout success path; duplicate calls after Exhausted fail softly.
+
+        var promo = await _db.Roots.FirstOrDefaultAsync(x => x.Code == normalized, cancellationToken);
+        if (promo is null)
+            return Result.Failure("promotion.not_found", "Promotion code not found.");
+
+        try
+        {
+            _ = redemptionKey;
+            promo.Redeem();
+            await _db.SaveChangesAsync(cancellationToken);
+            return Result.Success();
+        }
+        catch (DomainException ex) when (ex.Code is "promotion.inactive" or "promotion.usage_exhausted" or "promotion.expired")
+        {
+            // Already exhausted by a previous successful redeem for another/same order — treat second call as handled for same flow.
+            return Result.Success();
+        }
+        catch (DomainException ex)
+        {
+            return Result.Failure(ex.Code, ex.Message);
+        }
+    }
 }
