@@ -2,8 +2,9 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using ModuShop.Modules.Identity.Application.Commands.CreateIdentity;
-using ModuShop.Modules.Identity.Application.Queries.GetIdentity;
+using ModuShop.Modules.Identity.Application.Commands.Login;
+using ModuShop.Modules.Identity.Application.Commands.RefreshToken;
+using ModuShop.Modules.Identity.Application.Commands.Register;
 
 namespace ModuShop.Modules.Identity.Presentation;
 
@@ -13,21 +14,52 @@ public static class IdentityEndpoints
     {
         var group = app.MapGroup("/api/identity").WithTags("Identity");
 
-        group.MapPost("/", async (CreateIdentityCommand command, ISender sender) =>
+        group.MapPost("/register", async (RegisterCommand command, ISender sender) =>
         {
             var result = await sender.Send(command);
             return result.IsSuccess
-                ? Results.Created($"/api/identity/{result.Value}", new { id = result.Value })
+                ? Results.Ok(result.Value)
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
-        });
+        })
+        .AllowAnonymous()
+        .WithName("Register");
 
-        group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>
+        group.MapPost("/login", async (LoginCommand command, ISender sender) =>
         {
-            var result = await sender.Send(new GetIdentityQuery(id));
+            var result = await sender.Send(command);
             return result.IsSuccess
                 ? Results.Ok(result.Value)
-                : Results.NotFound(new { error = result.ErrorCode, message = result.ErrorMessage });
-        });
+                : Results.Unauthorized();
+        })
+        .AllowAnonymous()
+        .WithName("Login");
+
+        group.MapPost("/refresh", async (RefreshTokenCommand command, ISender sender) =>
+        {
+            var result = await sender.Send(command);
+            return result.IsSuccess
+                ? Results.Ok(result.Value)
+                : Results.Unauthorized();
+        })
+        .AllowAnonymous()
+        .WithName("RefreshToken");
+
+        group.MapGet("/me", (HttpContext http) =>
+        {
+            var user = http.User;
+            if (user.Identity?.IsAuthenticated != true)
+                return Results.Unauthorized();
+
+            return Results.Ok(new
+            {
+                id = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                email = user.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value,
+                roles = user.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToArray(),
+                permissions = user.FindAll("permission").Select(c => c.Value).ToArray()
+            });
+        })
+        .RequireAuthorization()
+        .WithName("GetCurrentUser");
 
         return app;
     }

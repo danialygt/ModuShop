@@ -1,22 +1,39 @@
+
 using Microsoft.EntityFrameworkCore;
+using ModuShop.BuildingBlocks.Contracts.IntegrationEvents;
 using ModuShop.Modules.Catalog.Application.Abstractions;
-using ModuShop.Modules.Catalog.Application.Queries.GetCatalog;
+using ModuShop.Modules.Catalog.Application.Queries.GetProduct;
 using ModuShop.Modules.Catalog.Domain.Entities;
-using ModuShop.Modules.Catalog.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Catalog.Infrastructure.Persistence;
 
-public sealed class CatalogRepository : ICatalogRepository
+public sealed class ProductRepository : IProductRepository
 {
     private readonly CatalogDbContext _db;
 
-    public CatalogRepository(CatalogDbContext db) => _db = db;
+    public ProductRepository(CatalogDbContext db) => _db = db;
 
-    public Task<CatalogRoot?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => _db.Roots.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    public Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => _db.Products
+            .Include(x => x.Variants)
+            .Include(x => x.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    public async Task AddAsync(CatalogRoot aggregate, CancellationToken cancellationToken = default)
-        => await _db.Roots.AddAsync(aggregate, cancellationToken);
+    public async Task AddAsync(Product product, CancellationToken cancellationToken = default)
+        => await _db.Products.AddAsync(product, cancellationToken);
+}
+
+public sealed class CategoryRepository : ICategoryRepository
+{
+    private readonly CatalogDbContext _db;
+
+    public CategoryRepository(CatalogDbContext db) => _db = db;
+
+    public Task<Category?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => _db.Categories.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public async Task AddAsync(Category category, CancellationToken cancellationToken = default)
+        => await _db.Categories.AddAsync(category, cancellationToken);
 }
 
 public sealed class CatalogUnitOfWork : ICatalogUnitOfWork
@@ -27,6 +44,9 @@ public sealed class CatalogUnitOfWork : ICatalogUnitOfWork
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         => _db.SaveChangesAsync(cancellationToken);
+
+    public Task AddIntegrationEventAsync(IIntegrationEvent integrationEvent, CancellationToken cancellationToken = default)
+        => _db.AddIntegrationEventAsync(integrationEvent, cancellationToken);
 }
 
 public sealed class CatalogReadStore : ICatalogReadStore
@@ -35,11 +55,26 @@ public sealed class CatalogReadStore : ICatalogReadStore
 
     public CatalogReadStore(CatalogDbContext db) => _db = db;
 
-    public async Task<CatalogDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<ProductDto?> GetProductByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _db.Roots.AsNoTracking()
-            .Where(x => x.Id == id)
-            .Select(x => new CatalogDto(x.Id, x.Name, x.Status, x.CreatedAtUtc))
-            .FirstOrDefaultAsync(cancellationToken);
+        var product = await _db.Products.AsNoTracking()
+            .Include(x => x.Variants)
+            .Include(x => x.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (product is null)
+            return null;
+
+        return new ProductDto(
+            product.Id,
+            product.Name,
+            product.Description,
+            product.SellerId,
+            product.CategoryId,
+            product.Status.ToString(),
+            product.CreatedAtUtc,
+            product.PublishedAtUtc,
+            product.Variants.Select(v => new ProductVariantDto(v.Id, v.Sku, v.Name, v.IsActive)).ToList(),
+            product.Images.Select(i => new ProductImageDto(i.Id, i.Url, i.AltText, i.SortOrder, i.IsPrimary)).ToList());
     }
 }

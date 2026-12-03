@@ -1,7 +1,8 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ModuShop.BuildingBlocks.Infrastructure.Persistence;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Cart.Application.Abstractions;
 using ModuShop.Modules.Cart.Infrastructure.Persistence;
@@ -21,9 +22,10 @@ public static class CartModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "cart");
             }));
 
-        services.AddScoped<ICartRepository, CartRepository>();
+        services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
         services.AddScoped<ICartUnitOfWork, CartUnitOfWork>();
         services.AddScoped<ICartReadStore, CartReadStore>();
+        services.AddScoped<ICartModuleApi, CartModuleApi>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<CartDbContext>()));

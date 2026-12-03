@@ -1,3 +1,4 @@
+
 using ModuShop.Modules.Inventory.Domain.Entities;
 
 namespace ModuShop.Modules.Inventory.Application.Abstractions;

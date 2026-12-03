@@ -1,44 +1,64 @@
-var builder = WebApplication.CreateBuilder(args);
+using ModuShop.Bootstrapper;
+using ModuShop.Modules.Identity.Infrastructure.Auth;
+using Scalar.AspNetCore;
+using Serilog;
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+try
 {
+    var builder = WebApplication.CreateBuilder(args);
+
+    builder.Host.UseSerilog((ctx, services, cfg) => cfg
+        .MinimumLevel.Information()
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.File("logs/modushop-.log", rollingInterval: RollingInterval.Day));
+
+    builder.Services.AddModuShop(builder.Configuration);
+
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("frontend", policy =>
+            policy.WithOrigins(
+                    builder.Configuration.GetSection("Cors:Origins").Get<string[]>()
+                    ?? ["http://localhost:5173", "http://127.0.0.1:5173"])
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials());
+    });
+
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+
+    var app = builder.Build();
+
+    await IdentitySeeder.SeedAsync(app.Services);
+
+    app.UseSerilogRequestLogging();
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapScalarApiReference(options => options.WithTitle("ModuShop API"));
+
+    app.UseCors("frontend");
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.UseModuShopJobs();
+    app.MapHealthChecks("/health");
+    app.MapModuShopEndpoints();
+    app.MapGet("/", () => Results.Redirect("/scalar/v1"));
+
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "ModuShop host terminated unexpectedly");
+    throw;
+}
+finally
+{
+    Log.CloseAndFlush();
 }
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast")
-.WithOpenApi();
-
-app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+public partial class Program;

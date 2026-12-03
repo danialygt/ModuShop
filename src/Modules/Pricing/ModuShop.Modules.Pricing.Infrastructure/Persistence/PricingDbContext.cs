@@ -1,3 +1,4 @@
+
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
@@ -14,7 +15,8 @@ public sealed class PricingDbContext : ModuleDbContextBase
 
     protected override string Schema => "pricing";
 
-    public DbSet<PricingRoot> Roots => Set<PricingRoot>();
+    public DbSet<ProductPrice> ProductPrices => Set<ProductPrice>();
+    public DbSet<PriceHistoryEntry> PriceHistory => Set<PriceHistoryEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

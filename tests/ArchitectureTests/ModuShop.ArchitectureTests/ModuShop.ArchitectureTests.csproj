@@ -1,19 +1,37 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="6.0.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
-    <PackageReference Include="xunit" Version="2.5.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnit" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Domain\ModuShop.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Application\ModuShop.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Infrastructure\ModuShop.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\BuildingBlocks\ModuShop.BuildingBlocks.Contracts\ModuShop.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\Host\ModuShop.Bootstrapper\ModuShop.Bootstrapper.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Inventory\ModuShop.Modules.Inventory.Domain\ModuShop.Modules.Inventory.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Inventory\ModuShop.Modules.Inventory.Application\ModuShop.Modules.Inventory.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Inventory\ModuShop.Modules.Inventory.Infrastructure\ModuShop.Modules.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Order\ModuShop.Modules.Order.Domain\ModuShop.Modules.Order.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Order\ModuShop.Modules.Order.Application\ModuShop.Modules.Order.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Order\ModuShop.Modules.Order.Infrastructure\ModuShop.Modules.Order.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Payment\ModuShop.Modules.Payment.Domain\ModuShop.Modules.Payment.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Payment\ModuShop.Modules.Payment.Application\ModuShop.Modules.Payment.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Payment\ModuShop.Modules.Payment.Infrastructure\ModuShop.Modules.Payment.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Catalog\ModuShop.Modules.Catalog.Domain\ModuShop.Modules.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Catalog\ModuShop.Modules.Catalog.Application\ModuShop.Modules.Catalog.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\Catalog\ModuShop.Modules.Catalog.Infrastructure\ModuShop.Modules.Catalog.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

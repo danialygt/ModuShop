@@ -6,7 +6,7 @@ namespace ModuShop.Modules.Payment.Application.Queries.GetPayment;
 
 public sealed record GetPaymentQuery(Guid Id) : IQuery<PaymentDto>;
 
-public sealed record PaymentDto(Guid Id, string Name, string Status, DateTime CreatedAtUtc);
+public sealed record PaymentDto(Guid Id, Guid OrderId, string Status, decimal Amount, string Currency, DateTime CreatedAtUtc);
 
 public sealed class GetPaymentQueryHandler : IQueryHandler<GetPaymentQuery, PaymentDto>
 {

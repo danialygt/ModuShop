@@ -1,7 +1,8 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ModuShop.BuildingBlocks.Infrastructure.Persistence;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Catalog.Application.Abstractions;
 using ModuShop.Modules.Catalog.Infrastructure.Persistence;
@@ -21,9 +22,11 @@ public static class CatalogModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "catalog");
             }));
 
-        services.AddScoped<ICatalogRepository, CatalogRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
         services.AddScoped<ICatalogReadStore, CatalogReadStore>();
+        services.AddScoped<ICatalogModuleApi, CatalogModuleApi>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<CatalogDbContext>()));

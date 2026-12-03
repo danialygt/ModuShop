@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using ModuShop.BuildingBlocks.Contracts.IntegrationEvents;
 using ModuShop.Modules.Payment.Application.Abstractions;
 using ModuShop.Modules.Payment.Application.Queries.GetPayment;
 using ModuShop.Modules.Payment.Domain.Entities;
-using ModuShop.Modules.Payment.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Payment.Infrastructure.Persistence;
 
@@ -12,11 +12,14 @@ public sealed class PaymentRepository : IPaymentRepository
 
     public PaymentRepository(PaymentDbContext db) => _db = db;
 
-    public Task<PaymentRoot?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => _db.Roots.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    public Task<PaymentTransaction?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => _db.Payments.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    public async Task AddAsync(PaymentRoot aggregate, CancellationToken cancellationToken = default)
-        => await _db.Roots.AddAsync(aggregate, cancellationToken);
+    public Task<PaymentTransaction?> GetByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken = default)
+        => _db.Payments.FirstOrDefaultAsync(x => x.IdempotencyKey == idempotencyKey, cancellationToken);
+
+    public async Task AddAsync(PaymentTransaction aggregate, CancellationToken cancellationToken = default)
+        => await _db.Payments.AddAsync(aggregate, cancellationToken);
 }
 
 public sealed class PaymentUnitOfWork : IPaymentUnitOfWork
@@ -27,6 +30,9 @@ public sealed class PaymentUnitOfWork : IPaymentUnitOfWork
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         => _db.SaveChangesAsync(cancellationToken);
+
+    public Task AddIntegrationEventAsync(IIntegrationEvent integrationEvent, CancellationToken cancellationToken = default)
+        => _db.AddIntegrationEventAsync(integrationEvent, cancellationToken);
 }
 
 public sealed class PaymentReadStore : IPaymentReadStore
@@ -37,9 +43,9 @@ public sealed class PaymentReadStore : IPaymentReadStore
 
     public async Task<PaymentDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _db.Roots.AsNoTracking()
+        return await _db.Payments.AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(x => new PaymentDto(x.Id, x.Name, x.Status, x.CreatedAtUtc))
+            .Select(x => new PaymentDto(x.Id, x.OrderId, x.Status.ToString(), x.Amount.Amount, x.Amount.Currency, x.CreatedAtUtc))
             .FirstOrDefaultAsync(cancellationToken);
     }
 }

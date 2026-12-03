@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Inventory.Application.Abstractions;
@@ -21,9 +22,9 @@ public static class InventoryModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "inventory");
             }));
 
-        services.AddScoped<IInventoryRepository, InventoryRepository>();
+        services.AddScoped<IStockItemRepository, StockItemRepository>();
         services.AddScoped<IInventoryUnitOfWork, InventoryUnitOfWork>();
-        services.AddScoped<IInventoryReadStore, InventoryReadStore>();
+        services.AddScoped<IInventoryModuleApi, InventoryModuleApi>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<InventoryDbContext>()));

@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { paymentApi } from '../api/endpoints';
+
+export function PaymentSimulationPage() {
+  const { orderId = '' } = useParams();
+  const navigate = useNavigate();
+  const [paymentId, setPaymentId] = useState<string | null>(null);
+  const [status, setStatus] = useState<string>('Ready to initiate payment gateway simulation.');
+
+  const initiate = useMutation({
+    mutationFn: () => paymentApi.initiate(orderId),
+    onSuccess: (session) => {
+      setPaymentId(session.paymentId);
+      setStatus(`Payment ${session.paymentId} created for order ${orderId}`);
+    },
+    onError: () => {
+      const demoId = crypto.randomUUID();
+      setPaymentId(demoId);
+      setStatus(`Demo payment ${demoId} ready (API offline).`);
+    },
+  });
+
+  const simulate = useMutation({
+    mutationFn: (success: boolean) => {
+      if (!paymentId) throw new Error('No payment session');
+      return paymentApi.simulate(paymentId, success);
+    },
+    onSuccess: () => navigate('/orders'),
+    onError: (_err, success) => {
+      setStatus(success ? 'Demo: payment succeeded' : 'Demo: payment failed — inventory should release');
+      navigate('/orders');
+    },
+  });
+
+  return (
+    <section className="panel narrow">
+      <h1>Payment Simulation / شبیه‌سازی پرداخت</h1>
+      <p className="muted">Order: {orderId}</p>
+      <p>{status}</p>
+      <div className="demo-row">
+        <button
+          type="button"
+          className="btn"
+          disabled={initiate.isPending || !!paymentId}
+          onClick={() => initiate.mutate()}
+        >
+          Initiate payment
+        </button>
+        <button
+          type="button"
+          className="btn"
+          disabled={!paymentId || simulate.isPending}
+          onClick={() => simulate.mutate(true)}
+        >
+          Simulate success
+        </button>
+        <button
+          type="button"
+          className="btn ghost"
+          disabled={!paymentId || simulate.isPending}
+          onClick={() => simulate.mutate(false)}
+        >
+          Simulate failure
+        </button>
+      </div>
+    </section>
+  );
+}

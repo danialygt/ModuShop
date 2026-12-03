@@ -1,7 +1,8 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ModuShop.BuildingBlocks.Infrastructure.Persistence;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Pricing.Application.Abstractions;
 using ModuShop.Modules.Pricing.Infrastructure.Persistence;
@@ -21,9 +22,10 @@ public static class PricingModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "pricing");
             }));
 
-        services.AddScoped<IPricingRepository, PricingRepository>();
+        services.AddScoped<IProductPriceRepository, ProductPriceRepository>();
         services.AddScoped<IPricingUnitOfWork, PricingUnitOfWork>();
         services.AddScoped<IPricingReadStore, PricingReadStore>();
+        services.AddScoped<IPricingModuleApi, PricingModuleApi>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<PricingDbContext>()));

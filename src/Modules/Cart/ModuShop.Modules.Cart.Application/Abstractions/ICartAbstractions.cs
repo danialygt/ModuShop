@@ -1,12 +1,14 @@
+
 using ModuShop.Modules.Cart.Application.Queries.GetCart;
 using ModuShop.Modules.Cart.Domain.Entities;
 
 namespace ModuShop.Modules.Cart.Application.Abstractions;
 
-public interface ICartRepository
+public interface IShoppingCartRepository
 {
-    Task<CartRoot?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
-    Task AddAsync(CartRoot aggregate, CancellationToken cancellationToken = default);
+    Task<ShoppingCart?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<ShoppingCart?> GetActiveByCustomerIdAsync(Guid customerId, CancellationToken cancellationToken = default);
+    Task AddAsync(ShoppingCart cart, CancellationToken cancellationToken = default);
 }
 
 public interface ICartUnitOfWork

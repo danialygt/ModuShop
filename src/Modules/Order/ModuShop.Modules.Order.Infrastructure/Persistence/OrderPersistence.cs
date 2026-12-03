@@ -1,8 +1,10 @@
+
 using Microsoft.EntityFrameworkCore;
+using ModuShop.BuildingBlocks.Contracts.IntegrationEvents;
 using ModuShop.Modules.Order.Application.Abstractions;
 using ModuShop.Modules.Order.Application.Queries.GetOrder;
-using ModuShop.Modules.Order.Domain.Entities;
-using ModuShop.Modules.Order.Infrastructure.Persistence;
+using ModuShop.Modules.Order.Domain.Sagas;
+using OrderAggregate = ModuShop.Modules.Order.Domain.Entities.CustomerOrder;
 
 namespace ModuShop.Modules.Order.Infrastructure.Persistence;
 
@@ -12,11 +14,14 @@ public sealed class OrderRepository : IOrderRepository
 
     public OrderRepository(OrderDbContext db) => _db = db;
 
-    public Task<OrderRoot?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
-        => _db.Roots.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    public Task<OrderAggregate?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => _db.Orders
+            .Include(x => x.SellerGroups)
+            .ThenInclude(g => g.Items)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    public async Task AddAsync(OrderRoot aggregate, CancellationToken cancellationToken = default)
-        => await _db.Roots.AddAsync(aggregate, cancellationToken);
+    public async Task AddAsync(OrderAggregate order, CancellationToken cancellationToken = default)
+        => await _db.Orders.AddAsync(order, cancellationToken);
 }
 
 public sealed class OrderUnitOfWork : IOrderUnitOfWork
@@ -27,6 +32,9 @@ public sealed class OrderUnitOfWork : IOrderUnitOfWork
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         => _db.SaveChangesAsync(cancellationToken);
+
+    public Task AddIntegrationEventAsync(IIntegrationEvent integrationEvent, CancellationToken cancellationToken = default)
+        => _db.AddIntegrationEventAsync(integrationEvent, cancellationToken);
 }
 
 public sealed class OrderReadStore : IOrderReadStore
@@ -35,11 +43,46 @@ public sealed class OrderReadStore : IOrderReadStore
 
     public OrderReadStore(OrderDbContext db) => _db = db;
 
-    public async Task<OrderDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<OrderDetailsDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _db.Roots.AsNoTracking()
-            .Where(x => x.Id == id)
-            .Select(x => new OrderDto(x.Id, x.Name, x.Status, x.CreatedAtUtc))
-            .FirstOrDefaultAsync(cancellationToken);
+        var order = await _db.Orders.AsNoTracking()
+            .Include(x => x.SellerGroups)
+            .ThenInclude(g => g.Items)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (order is null)
+            return null;
+
+        return new OrderDetailsDto(
+            order.Id,
+            order.CustomerId,
+            order.Status.ToString(),
+            order.TotalAmount.Amount,
+            order.TotalAmount.Currency,
+            order.PlacedAtUtc,
+            order.Items.Select(i => new OrderItemDetailsDto(
+                i.ProductId,
+                i.SellerId,
+                i.ProductName,
+                i.Quantity,
+                i.UnitPrice.Amount,
+                i.UnitPrice.Currency)).ToList(),
+            order.SellerGroups.Select(g => new SellerGroupDto(g.SellerId, g.Subtotal.Amount, g.Subtotal.Currency)).ToList());
     }
+}
+
+public sealed class CheckoutSagaRepository : ICheckoutSagaRepository
+{
+    private readonly OrderDbContext _db;
+
+    public CheckoutSagaRepository(OrderDbContext db) => _db = db;
+
+    public Task<CheckoutSaga?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => _db.CheckoutSagas.Include(x => x.Reservations).FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public Task<CheckoutSaga?> GetByOrderIdAsync(Guid orderId, CancellationToken cancellationToken = default)
+        => _db.CheckoutSagas.Include(x => x.Reservations).FirstOrDefaultAsync(x => x.OrderId == orderId, cancellationToken);
+
+    public async Task AddAsync(CheckoutSaga saga, CancellationToken cancellationToken = default)
+        => await _db.CheckoutSagas.AddAsync(saga, cancellationToken);
 }

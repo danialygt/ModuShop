@@ -9,5 +9,71 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Hangfire.AspNetCore" />
+    <PackageReference Include="Hangfire.SqlServer" />
+    <PackageReference Include="MediatR" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Modules\Identity\ModuShop.Modules.Identity.Infrastructure\ModuShop.Modules.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\ModuShop.Modules.Identity.Presentation\ModuShop.Modules.Identity.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\ModuShop.Modules.Identity.Application\ModuShop.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Customer\ModuShop.Modules.Customer.Infrastructure\ModuShop.Modules.Customer.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Customer\ModuShop.Modules.Customer.Presentation\ModuShop.Modules.Customer.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Customer\ModuShop.Modules.Customer.Application\ModuShop.Modules.Customer.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Seller\ModuShop.Modules.Seller.Infrastructure\ModuShop.Modules.Seller.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Seller\ModuShop.Modules.Seller.Presentation\ModuShop.Modules.Seller.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Seller\ModuShop.Modules.Seller.Application\ModuShop.Modules.Seller.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Catalog\ModuShop.Modules.Catalog.Infrastructure\ModuShop.Modules.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Catalog\ModuShop.Modules.Catalog.Presentation\ModuShop.Modules.Catalog.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Catalog\ModuShop.Modules.Catalog.Application\ModuShop.Modules.Catalog.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Pricing\ModuShop.Modules.Pricing.Infrastructure\ModuShop.Modules.Pricing.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Pricing\ModuShop.Modules.Pricing.Presentation\ModuShop.Modules.Pricing.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Pricing\ModuShop.Modules.Pricing.Application\ModuShop.Modules.Pricing.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Promotion\ModuShop.Modules.Promotion.Infrastructure\ModuShop.Modules.Promotion.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Promotion\ModuShop.Modules.Promotion.Presentation\ModuShop.Modules.Promotion.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Promotion\ModuShop.Modules.Promotion.Application\ModuShop.Modules.Promotion.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ModuShop.Modules.Inventory.Infrastructure\ModuShop.Modules.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ModuShop.Modules.Inventory.Presentation\ModuShop.Modules.Inventory.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Inventory\ModuShop.Modules.Inventory.Application\ModuShop.Modules.Inventory.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Cart\ModuShop.Modules.Cart.Infrastructure\ModuShop.Modules.Cart.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Cart\ModuShop.Modules.Cart.Presentation\ModuShop.Modules.Cart.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Cart\ModuShop.Modules.Cart.Application\ModuShop.Modules.Cart.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Order\ModuShop.Modules.Order.Infrastructure\ModuShop.Modules.Order.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Order\ModuShop.Modules.Order.Presentation\ModuShop.Modules.Order.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Order\ModuShop.Modules.Order.Application\ModuShop.Modules.Order.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Payment\ModuShop.Modules.Payment.Infrastructure\ModuShop.Modules.Payment.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Payment\ModuShop.Modules.Payment.Presentation\ModuShop.Modules.Payment.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Payment\ModuShop.Modules.Payment.Application\ModuShop.Modules.Payment.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Shipping\ModuShop.Modules.Shipping.Infrastructure\ModuShop.Modules.Shipping.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Shipping\ModuShop.Modules.Shipping.Presentation\ModuShop.Modules.Shipping.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Shipping\ModuShop.Modules.Shipping.Application\ModuShop.Modules.Shipping.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Review\ModuShop.Modules.Review.Infrastructure\ModuShop.Modules.Review.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Review\ModuShop.Modules.Review.Presentation\ModuShop.Modules.Review.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Review\ModuShop.Modules.Review.Application\ModuShop.Modules.Review.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Return\ModuShop.Modules.Return.Infrastructure\ModuShop.Modules.Return.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Return\ModuShop.Modules.Return.Presentation\ModuShop.Modules.Return.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Return\ModuShop.Modules.Return.Application\ModuShop.Modules.Return.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Accounting\ModuShop.Modules.Accounting.Infrastructure\ModuShop.Modules.Accounting.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Accounting\ModuShop.Modules.Accounting.Presentation\ModuShop.Modules.Accounting.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Accounting\ModuShop.Modules.Accounting.Application\ModuShop.Modules.Accounting.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Notification\ModuShop.Modules.Notification.Infrastructure\ModuShop.Modules.Notification.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Notification\ModuShop.Modules.Notification.Presentation\ModuShop.Modules.Notification.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Notification\ModuShop.Modules.Notification.Application\ModuShop.Modules.Notification.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Document\ModuShop.Modules.Document.Infrastructure\ModuShop.Modules.Document.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Document\ModuShop.Modules.Document.Presentation\ModuShop.Modules.Document.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Document\ModuShop.Modules.Document.Application\ModuShop.Modules.Document.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Audit\ModuShop.Modules.Audit.Infrastructure\ModuShop.Modules.Audit.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Audit\ModuShop.Modules.Audit.Presentation\ModuShop.Modules.Audit.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Audit\ModuShop.Modules.Audit.Application\ModuShop.Modules.Audit.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\Reporting\ModuShop.Modules.Reporting.Infrastructure\ModuShop.Modules.Reporting.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Reporting\ModuShop.Modules.Reporting.Presentation\ModuShop.Modules.Reporting.Presentation.csproj" />
+    <ProjectReference Include="..\..\Modules\Reporting\ModuShop.Modules.Reporting.Application\ModuShop.Modules.Reporting.Application.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\ModuShop.BuildingBlocks.Application\ModuShop.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\..\BuildingBlocks\ModuShop.BuildingBlocks.Infrastructure\ModuShop.BuildingBlocks.Infrastructure.csproj" />
+  </ItemGroup>
 </Project>
 

@@ -1,3 +1,4 @@
+
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
@@ -14,7 +15,8 @@ public sealed class CartDbContext : ModuleDbContextBase
 
     protected override string Schema => "cart";
 
-    public DbSet<CartRoot> Roots => Set<CartRoot>();
+    public DbSet<ShoppingCart> ShoppingCarts => Set<ShoppingCart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

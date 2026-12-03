@@ -1,20 +1,28 @@
-using ModuShop.Modules.Catalog.Application.Queries.GetCatalog;
+
+using ModuShop.Modules.Catalog.Application.Queries.GetProduct;
 using ModuShop.Modules.Catalog.Domain.Entities;
 
 namespace ModuShop.Modules.Catalog.Application.Abstractions;
 
-public interface ICatalogRepository
+public interface IProductRepository
 {
-    Task<CatalogRoot?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
-    Task AddAsync(CatalogRoot aggregate, CancellationToken cancellationToken = default);
+    Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task AddAsync(Product product, CancellationToken cancellationToken = default);
+}
+
+public interface ICategoryRepository
+{
+    Task<Category?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task AddAsync(Category category, CancellationToken cancellationToken = default);
 }
 
 public interface ICatalogUnitOfWork
 {
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    Task AddIntegrationEventAsync(ModuShop.BuildingBlocks.Contracts.IntegrationEvents.IIntegrationEvent integrationEvent, CancellationToken cancellationToken = default);
 }
 
 public interface ICatalogReadStore
 {
-    Task<CatalogDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<ProductDto?> GetProductByIdAsync(Guid id, CancellationToken cancellationToken = default);
 }

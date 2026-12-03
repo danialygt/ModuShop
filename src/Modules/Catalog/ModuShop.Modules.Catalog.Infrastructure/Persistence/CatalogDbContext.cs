@@ -1,3 +1,4 @@
+
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
@@ -14,7 +15,10 @@ public sealed class CatalogDbContext : ModuleDbContextBase
 
     protected override string Schema => "catalog";
 
-    public DbSet<CatalogRoot> Roots => Set<CatalogRoot>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

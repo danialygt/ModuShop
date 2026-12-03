@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.Modules.Return.Domain.Entities;
+using ModuShop.Modules.Return.Domain.Sagas;
 
 namespace ModuShop.Modules.Return.Infrastructure.Persistence;
 
@@ -14,7 +15,8 @@ public sealed class ReturnDbContext : ModuleDbContextBase
 
     protected override string Schema => "returning";
 
-    public DbSet<ReturnRoot> Roots => Set<ReturnRoot>();
+    public DbSet<ReturnRequest> Returns => Set<ReturnRequest>();
+    public DbSet<ReturnSaga> ReturnSagas => Set<ReturnSaga>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

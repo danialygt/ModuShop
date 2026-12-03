@@ -6,7 +6,18 @@ namespace ModuShop.Modules.Return.Application.Queries.GetReturn;
 
 public sealed record GetReturnQuery(Guid Id) : IQuery<ReturnDto>;
 
-public sealed record ReturnDto(Guid Id, string Name, string Status, DateTime CreatedAtUtc);
+public sealed record ReturnLineDto(Guid ProductId, int Quantity, decimal UnitPrice, string Currency);
+
+public sealed record ReturnDto(
+    Guid Id,
+    Guid OrderId,
+    Guid CustomerId,
+    string Status,
+    string Reason,
+    decimal RefundAmount,
+    string Currency,
+    DateTime CreatedAtUtc,
+    IReadOnlyList<ReturnLineDto> Lines);
 
 public sealed class GetReturnQueryHandler : IQueryHandler<GetReturnQuery, ReturnDto>
 {

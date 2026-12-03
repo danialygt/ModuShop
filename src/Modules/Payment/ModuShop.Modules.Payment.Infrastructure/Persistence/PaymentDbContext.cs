@@ -14,7 +14,7 @@ public sealed class PaymentDbContext : ModuleDbContextBase
 
     protected override string Schema => "payment";
 
-    public DbSet<PaymentRoot> Roots => Set<PaymentRoot>();
+    public DbSet<PaymentTransaction> Payments => Set<PaymentTransaction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

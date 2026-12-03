@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
 using ModuShop.Modules.Return.Application.Abstractions;
+using ModuShop.Modules.Return.Application.Sagas;
 using ModuShop.Modules.Return.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Return.Infrastructure;
@@ -22,8 +23,10 @@ public static class ReturnModuleDependencyInjection
             }));
 
         services.AddScoped<IReturnRepository, ReturnRepository>();
+        services.AddScoped<IReturnSagaRepository, ReturnSagaRepository>();
         services.AddScoped<IReturnUnitOfWork, ReturnUnitOfWork>();
         services.AddScoped<IReturnReadStore, ReturnReadStore>();
+        services.AddScoped<IReturnProcessManager, ReturnProcessManager>();
 
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<ReturnDbContext>()));

@@ -1,8 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\ModuShop.Modules.Return.Application\ModuShop.Modules.Return.Application.csproj" />
-    <ProjectReference Include="..\ModuShop.Modules.Return.Infrastructure\ModuShop.Modules.Return.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\ModuShop.BuildingBlocks.Application\ModuShop.BuildingBlocks.Application.csproj" />
   </ItemGroup>
 
@@ -16,4 +15,3 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 </Project>
-

@@ -1,9 +1,10 @@
+
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using ModuShop.Modules.Pricing.Application.Commands.CreatePricing;
-using ModuShop.Modules.Pricing.Application.Queries.GetPricing;
+using ModuShop.Modules.Pricing.Application.Commands.SetProductPrice;
+using ModuShop.Modules.Pricing.Application.Queries.GetProductPrice;
 
 namespace ModuShop.Modules.Pricing.Presentation;
 
@@ -13,17 +14,17 @@ public static class PricingEndpoints
     {
         var group = app.MapGroup("/api/pricing").WithTags("Pricing");
 
-        group.MapPost("/", async (CreatePricingCommand command, ISender sender) =>
+        group.MapPost("/prices", async (SetProductPriceCommand command, ISender sender) =>
         {
             var result = await sender.Send(command);
             return result.IsSuccess
-                ? Results.Created($"/api/pricing/{result.Value}", new { id = result.Value })
+                ? Results.Created($"/api/pricing/products/{command.ProductId}", new { id = result.Value })
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 
-        group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>
+        group.MapGet("/products/{productId:guid}/current", async (Guid productId, ISender sender) =>
         {
-            var result = await sender.Send(new GetPricingQuery(id));
+            var result = await sender.Send(new GetProductPriceQuery(productId));
             return result.IsSuccess
                 ? Results.Ok(result.Value)
                 : Results.NotFound(new { error = result.ErrorCode, message = result.ErrorMessage });
