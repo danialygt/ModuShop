@@ -1,6 +1,6 @@
 # وضعیت پروژه ModuShop
 
-آخرین به‌روزرسانی: ادامهٔ پیاده‌سازی Master Prompt — Shipping/Notification/Accounting/Promotion/Review/Document + Demo Seed.
+آخرین به‌روزرسانی: ادامهٔ پیاده‌سازی Master Prompt — fan-out پرداخت + Audit/Reporting projections.
 
 ## خلاصه صادقانه
 
@@ -26,22 +26,24 @@ ModuShop یک Modular Monolith قابل بیلد است با Host واحد، ۱�
 | Accounting | نیمه‌غنی | Double-entry `JournalEntry` + idempotency key |
 | Review | نیمه‌غنی | `ProductReview` + moderation via Module API |
 | Document | نیمه‌غنی | `StoredDocument` metadata (MinIO key) |
+| Audit | نیمه‌غنی | Append-only `AuditEntry` + payment.succeeded handler |
+| Reporting | نیمه‌غنی | `DailySalesSnapshot` projection (بدون ownership سفارش) |
 | Customer / Seller | نیمه‌غنی | Profile/Store |
 
 ## ماژول‌های ناقص / اسکلت
 
-Audit، Reporting — ساختار دارند؛ Reporting بدون شکستن ownership کامل نشده.
+تقریباً همهٔ ۱۸ ماژول حداقل یک دامنهٔ واقعی دارند؛ عمق آموزشی و Migration/E2E هنوز فاصله با DoD دارد.
 
 ## گردش‌های کاری
 
 - Checkout: Cart → Reserve → Order (با تخفیف اختیاری) → Payment → Confirm/Compensate
-- `payment.succeeded` fan-out: Checkout confirm + Accounting + Shipping + Notification (Outbox handlers)
+- `payment.succeeded` fan-out: Checkout + Accounting + Shipping + Notification + Audit + Reporting
 - Payment duplicate callback: Domain + Unit Test
 - Inventory oversell: Unit Test؛ Integration بدون Docker skip می‌شود
 
 ## تست‌ها (آخرین اجرای محلی)
 
-- UnitTests: پاس (۴۰+)
+- UnitTests: پاس (۴۰+/در حال رشد)
 - ArchitectureTests: پاس (۸)
 - IntegrationTests: concurrency موجود؛ بدون Docker skip
 - EndToEndTests: stub/compile
@@ -49,9 +51,9 @@ Audit، Reporting — ساختار دارند؛ Reporting بدون شکستن ow
 ## محدودیت‌های شناخته‌شده
 
 1. Migration رسمی EF برای همه schemaها هنوز تولید/اعمال خودکار نشده؛ Dev از EnsureCreated/initializer استفاده می‌کند.
-2. Reporting بدون شکستن ownership کامل نشده.
-3. اجرای end-to-end واقعی نیاز به SQL Server در Docker دارد.
-4. Upload واقعی به MinIO برای Document هنوز mock/metadata است.
+2. اجرای end-to-end واقعی نیاز به SQL Server در Docker دارد.
+3. Upload واقعی به MinIO برای Document هنوز mock/metadata است.
+4. Reporting فعلاً فقط daily sales از payment.succeeded را می‌سازد.
 
 ## تصمیم‌های معماری کلیدی
 

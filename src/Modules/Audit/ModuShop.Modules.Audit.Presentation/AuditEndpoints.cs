@@ -1,9 +1,7 @@
-using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using ModuShop.Modules.Audit.Application.Commands.CreateAudit;
-using ModuShop.Modules.Audit.Application.Queries.GetAudit;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 
 namespace ModuShop.Modules.Audit.Presentation;
 
@@ -13,22 +11,26 @@ public static class AuditEndpoints
     {
         var group = app.MapGroup("/api/audit").WithTags("Audit");
 
-        group.MapPost("/", async (CreateAuditCommand command, ISender sender) =>
+        group.MapPost("/entries", async (RecordAuditRequest request, IAuditModuleApi api) =>
         {
-            var result = await sender.Send(command);
+            var result = await api.RecordAsync(
+                request.EventType,
+                request.AggregateType,
+                request.AggregateId,
+                request.PayloadJson,
+                request.ActorUserId);
             return result.IsSuccess
-                ? Results.Created($"/api/audit/{result.Value}", new { id = result.Value })
+                ? Results.Created($"/api/audit/entries/{result.Value}", new { id = result.Value })
                 : Results.BadRequest(new { error = result.ErrorCode, message = result.ErrorMessage });
-        });
-
-        group.MapGet("/{id:guid}", async (Guid id, ISender sender) =>
-        {
-            var result = await sender.Send(new GetAuditQuery(id));
-            return result.IsSuccess
-                ? Results.Ok(result.Value)
-                : Results.NotFound(new { error = result.ErrorCode, message = result.ErrorMessage });
         });
 
         return app;
     }
+
+    public sealed record RecordAuditRequest(
+        string EventType,
+        string AggregateType,
+        Guid AggregateId,
+        string PayloadJson,
+        Guid? ActorUserId = null);
 }

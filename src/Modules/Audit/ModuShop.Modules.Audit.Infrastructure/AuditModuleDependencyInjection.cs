@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ModuShop.BuildingBlocks.Contracts.ModuleApis;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence;
 using ModuShop.BuildingBlocks.Infrastructure.Persistence.Outbox;
-using ModuShop.Modules.Audit.Application.Abstractions;
 using ModuShop.Modules.Audit.Infrastructure.Persistence;
 
 namespace ModuShop.Modules.Audit.Infrastructure;
@@ -21,10 +21,8 @@ public static class AuditModuleDependencyInjection
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", "audit");
             }));
 
-        services.AddScoped<IAuditRepository, AuditRepository>();
-        services.AddScoped<IAuditUnitOfWork, AuditUnitOfWork>();
-        services.AddScoped<IAuditReadStore, AuditReadStore>();
-
+        services.AddScoped<IAuditModuleApi, AuditModuleApi>();
+        services.AddScoped<IIntegrationEventHandler, PaymentSucceededAuditHandler>();
         services.AddScoped<ModuleDbContextAccessor>(_ =>
             new ModuleDbContextAccessor(sp => sp.GetRequiredService<AuditDbContext>()));
 
